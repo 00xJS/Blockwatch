@@ -4,52 +4,156 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blockwatch — Bitcoin On-Chain Dashboard</title>
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0d1c">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6fb">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        /* ===== Observation Deck design tokens ===== */
         :root {
-            --primary:      #1b1f4b;
-            --primary-dark: #0f1235;
-            --accent:       #f7931a;
-            --accent-2:     #c23e8c;
-            --green:        #1a9e4a;
-            --red:          #d32f2f;
-            --amber:        #d4a017;
-            --border:       #d4d0e0;
-            --bg:           #f4f5f7;
-            --card:         #ffffff;
-            --text:         #222;
-            --muted:        #666;
+            color-scheme: dark light;
+
+            /* surfaces */
+            --bg: #0a0d1c;
+            --bg-raised: #10142e;
+            --card: #12163a;
+            --card-chrome: #0c0f26;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-hover: rgba(255, 154, 68, 0.55);
+
+            /* text */
+            --text: #e8eaf6;
+            --muted: #9ba1c5;
+            --faint: #6c7299;
+
+            /* accents */
+            --accent: #ff9a44;
+            --accent-deep: #e8792b;
+            --magenta: #c23e8c;
+
+            /* semantic */
+            --live: #3ddc84;
+            --warn: #ffc24b;
+            --down: #ff6b6b;
+
+            /* translucent state tints */
+            --live-bg: rgba(61, 220, 132, 0.10);
+            --warn-bg: rgba(255, 194, 75, 0.10);
+            --down-bg: rgba(255, 107, 107, 0.10);
+
+            /* components */
+            --tag-bg: rgba(255, 154, 68, 0.10);
+            --tag-text: #ffb877;
+            --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+            --btn-ink: #0a0d1c;          /* text on solid accent buttons */
+            --btc: #f7931a;              /* reserved: the ₿ glyph ONLY, never UI accents */
+
+            /* type */
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+            --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+            /* shape */
+            --radius-card: 12px;
+            --radius-control: 8px;
+            --radius-pill: 999px;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f5f6fb;
+                --bg-raised: #ffffff;
+                --card: #ffffff;
+                --card-chrome: #eceef7;
+                --border: #dcdeeb;
+                --border-hover: rgba(232, 121, 43, 0.6);
+                --text: #1b1f4b;
+                --muted: #4d5378;
+                --faint: #6a7095;
+                --accent: #c95f16;       /* darkened for small-text contrast on white */
+                --accent-deep: #a84c09;
+                --tag-bg: rgba(232, 121, 43, 0.10);
+                --tag-text: #a3540e;
+                --live: #148a4d;
+                --warn: #8a6400;         /* darkened for small-text contrast on white */
+                --down: #d64545;
+                --live-bg: rgba(20, 138, 77, 0.08);
+                --warn-bg: rgba(212, 160, 23, 0.12);
+                --down-bg: rgba(214, 69, 69, 0.08);
+                --shadow: 0 10px 30px rgba(27, 31, 75, 0.10);
+                --btn-ink: #ffffff;      /* white on the darker light-mode accent passes contrast */
+            }
         }
 
         *, *::before, *::after { box-sizing: border-box; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
             margin: 0;
-            padding: 20px;
+            font-family: var(--font-sans);
             background: var(--bg);
             color: var(--text);
             line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ambient glow */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(900px 480px at 15% -10%, rgba(232, 121, 43, 0.10), transparent 60%),
+                radial-gradient(800px 480px at 90% 0%, rgba(194, 62, 140, 0.09), transparent 60%);
+        }
+
+        ::selection { background: var(--accent-deep); color: #fff; }
+        a { color: var(--accent); }
+        a:hover { color: var(--accent-deep); }
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        @keyframes deck-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
         }
 
         .container {
-            max-width: 1080px;
+            max-width: 1100px;
             margin: auto;
-            padding: 28px 32px;
-            background: var(--card);
-            box-shadow: 0 2px 20px rgba(0,0,0,0.09);
-            border-radius: 14px;
+            padding: 28px 20px;
         }
 
+        .kicker {
+            display: block;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--faint);
+            text-decoration: none;
+            margin-bottom: 10px;
+        }
+        .kicker:hover { color: var(--accent); }
+
         h1 {
-            color: var(--primary);
+            color: var(--text);
             text-align: center;
             margin: 0 0 6px;
             font-size: 2rem;
+            font-weight: 700;
             letter-spacing: -0.5px;
         }
 
-        h1 .btc { color: var(--accent); }
+        h1 .btc { color: var(--btc); }
 
         .top-bar {
             display: flex;
@@ -59,64 +163,62 @@
             margin-bottom: 6px;
         }
         .top-bar .spacer { flex: 1; }
-
-        .help-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: #eef0f5;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            color: var(--primary);
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-        }
-        .help-link:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .spacer-right { text-align: right; }
 
         h2 {
-            color: var(--text);
-            font-size: 1.05rem;
-            margin: 26px 0 12px;
-            padding-bottom: 6px;
-            border-bottom: 2px solid var(--accent);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.1em;
+            margin: 28px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
         }
 
         p.subtitle {
             text-align: center;
             color: var(--muted);
-            margin: 0 0 14px;
+            max-width: 760px;
+            margin: 0 auto 14px;
             font-size: 14px;
         }
 
-        .data-status {
-            display: flex;
+        /* status / data chips */
+        .chip {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 9px 16px;
-            border-radius: 8px;
-            margin: 12px 0 22px;
-            font-size: 13.5px;
-            min-height: 40px;
-            background: #eef0f5;
+            gap: 7px;
+            padding: 6px 12px;
             border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            background: var(--bg-raised);
             color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
         }
-        .data-status.ok    { background: #e7f6ec; border-color: #c8e7d2; color: #1a6b35; }
-        .data-status.error { background: #fdecec; border-color: #f5c6c6; color: #a82424; }
-        .data-status .dot {
-            display: inline-block;
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: var(--muted);
+        .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+        .chip.ok        { color: var(--live); background: var(--live-bg); }
+        .chip.ok .dot   { background: var(--live); box-shadow: 0 0 8px var(--live); animation: deck-pulse 2.4s ease-in-out infinite; }
+        .chip.warn      { color: var(--warn); background: var(--warn-bg); }
+        .chip.warn .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+        .chip.down      { color: var(--down); background: var(--down-bg); }
+        .chip.down .dot { background: var(--down); box-shadow: 0 0 8px var(--down); }
+
+        a.chip { text-decoration: none; transition: border-color 0.2s ease, color 0.2s ease; }
+        a.chip:hover { border-color: var(--border-hover); color: var(--accent); }
+
+        .status-row {
+            display: flex;
+            justify-content: center;
+            margin: 12px 0 22px;
+            min-height: 32px;
         }
-        .data-status.ok .dot    { background: var(--green); animation: pulse 2s infinite; }
-        .data-status.error .dot { background: var(--red); }
-        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+        .status-row .chip { white-space: normal; text-align: center; }
 
         .grid {
             display: grid;
@@ -125,34 +227,37 @@
         }
 
         .card {
-            background: #fafbfd;
+            background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow);
             padding: 14px;
         }
 
         .card .lbl {
-            font-size: 11.5px;
-            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--faint);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
         }
 
         .card .val {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--primary);
+            font-size: 20px;
+            font-weight: 650;
+            color: var(--text);
             font-variant-numeric: tabular-nums;
         }
-        .card .val.up   { color: var(--green); }
-        .card .val.down { color: var(--red); }
-        .card .val.amber { color: var(--amber); }
+        .card .val.up   { color: var(--live); }
+        .card .val.down { color: var(--down); }
+        .card .val.warn { color: var(--warn); }
 
         .card .sub {
             font-size: 12px;
             color: var(--muted);
             margin-top: 4px;
+            font-variant-numeric: tabular-nums;
         }
 
         .span-2 { grid-column: span 2; }
@@ -167,18 +272,29 @@
 
         .gauge-svg { width: 160px; height: 88px; }
 
+        /* SVG gauge parts — themed via tokens so both schemes work */
+        .fg-track  { stroke: var(--border); }
+        .fg-needle { stroke: var(--text); }
+        .fg-hub    { fill: var(--text); }
+        .fg-stop-down   { stop-color: var(--down); }
+        .fg-stop-accent { stop-color: var(--accent); }
+        .fg-stop-warn   { stop-color: var(--warn); }
+        .fg-stop-live   { stop-color: var(--live); }
+
         .gauge-label {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--primary);
+            font-size: 1.35rem;
+            font-weight: 650;
+            color: var(--text);
             margin-top: 4px;
+            font-variant-numeric: tabular-nums;
         }
 
         .gauge-classification {
-            font-size: 12px;
+            font-family: var(--font-mono);
+            font-size: 10px;
             color: var(--muted);
             text-transform: uppercase;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.08em;
         }
 
         .chart-wrap {
@@ -197,39 +313,44 @@
         .footer {
             text-align: center;
             margin-top: 28px;
-            padding: 12px 0 0;
+            padding: 14px 0 0;
             border-top: 1px solid var(--border);
-            color: var(--muted);
+            color: var(--faint);
             font-size: 13px;
         }
         .footer a { color: var(--accent); text-decoration: none; }
-        .footer a:hover { color: var(--accent-2); }
+        .footer a:hover { color: var(--accent-deep); }
 
         .refresh-row {
             display: flex;
             justify-content: center;
             gap: 12px;
             align-items: center;
-            margin: 14px 0 4px;
+            margin: 18px 0 4px;
         }
 
         button.refresh {
+            font-family: var(--font-sans);
             background: var(--accent);
-            color: #fff;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 6px;
+            color: var(--btn-ink);
+            border: 1px solid transparent;
+            padding: 8px 15px;
+            border-radius: var(--radius-control);
             font-size: 13.5px;
             font-weight: 600;
             cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
-        button.refresh:hover     { background: var(--accent-2); }
-        button.refresh:disabled  { background: #b8b3c2; cursor: not-allowed; }
+        button.refresh:hover    { background: var(--accent-deep); transform: translateY(-1px); }
+        button.refresh:disabled {
+            background: var(--bg-raised);
+            color: var(--faint);
+            border-color: var(--border);
+            cursor: not-allowed;
+            transform: none;
+        }
 
-        .last-updated {
-            font-size: 12px;
-            color: var(--muted);
-        }
+        .last-updated { font-variant-numeric: tabular-nums; }
 
         @media (max-width: 800px) {
             .grid       { grid-template-columns: repeat(2, 1fr); }
@@ -238,7 +359,7 @@
             .chart-row  { grid-template-columns: 1fr; }
         }
         @media (max-width: 480px) {
-            .container { padding: 18px; }
+            .container { padding: 20px 14px; }
             .grid      { grid-template-columns: 1fr; }
             .span-2, .span-4 { grid-column: auto; }
             canvas     { height: 220px !important; }
@@ -247,16 +368,17 @@
 </head>
 <body>
     <div class="container">
+        <a class="kicker" href="https://observation-deck.netlify.app/">Observation Deck / Blockwatch</a>
         <div class="top-bar">
             <span class="spacer"></span>
             <h1><span class="btc">&#8383;</span>lockwatch</h1>
-            <span class="spacer" style="text-align:right;">
-                <a class="help-link" href="info.html">? About metrics</a>
+            <span class="spacer spacer-right">
+                <a class="chip help-link" href="info.html">? About metrics</a>
             </span>
         </div>
         <p class="subtitle">A live, single-page snapshot of the Bitcoin network — pulling real-time market data (price, market cap, volume, ATH), on-chain network health (block height, mempool, fees, hash rate, difficulty), and the Crypto Fear &amp; Greed sentiment index from public, keyless data sources. Auto-refreshes every 60 seconds, so the numbers you see are never more than a minute stale.</p>
 
-        <div id="status" class="data-status"><span class="dot"></span><span id="statusMsg">Loading…</span></div>
+        <div class="status-row"><div id="status" class="chip"><span class="dot"></span><span id="statusMsg">Loading…</span></div></div>
 
         <h2>Market</h2>
         <div class="grid">
@@ -371,16 +493,16 @@
                 <svg class="gauge-svg" viewBox="0 0 160 88">
                     <defs>
                         <linearGradient id="fgGrad" x1="0" x2="1" y1="0" y2="0">
-                            <stop offset="0%"   stop-color="#d32f2f"/>
-                            <stop offset="33%"  stop-color="#f7931a"/>
-                            <stop offset="66%"  stop-color="#d4a017"/>
-                            <stop offset="100%" stop-color="#1a9e4a"/>
+                            <stop offset="0%"   class="fg-stop-down"/>
+                            <stop offset="33%"  class="fg-stop-accent"/>
+                            <stop offset="66%"  class="fg-stop-warn"/>
+                            <stop offset="100%" class="fg-stop-live"/>
                         </linearGradient>
                     </defs>
-                    <path d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke="#eee" stroke-width="14" stroke-linecap="round"/>
+                    <path class="fg-track" d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke-width="14" stroke-linecap="round"/>
                     <path d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke="url(#fgGrad)" stroke-width="14" stroke-linecap="round" id="fgArc" stroke-dasharray="201" stroke-dashoffset="201"/>
-                    <line id="fgNeedle" x1="80" y1="80" x2="80" y2="22" stroke="#1b1f4b" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90 80 80)"/>
-                    <circle cx="80" cy="80" r="4" fill="#1b1f4b"/>
+                    <line id="fgNeedle" class="fg-needle" x1="80" y1="80" x2="80" y2="22" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90 80 80)"/>
+                    <circle class="fg-hub" cx="80" cy="80" r="4"/>
                 </svg>
                 <div id="fgValue" class="gauge-label">&mdash;</div>
                 <div id="fgClass" class="gauge-classification">&mdash;</div>
@@ -405,7 +527,7 @@
 
         <div class="refresh-row">
             <button id="refreshBtn" class="refresh" type="button">Refresh</button>
-            <span id="lastUpdated" class="last-updated">&mdash;</span>
+            <span id="lastUpdated" class="chip last-updated">&mdash;</span>
         </div>
 
         <footer class="footer">
@@ -435,8 +557,32 @@ const lastUpdatedEl = document.getElementById('lastUpdated');
 let priceChart = null, feeChart = null, fgChart = null;
 
 function setStatus(kind, msg) {
-    statusEl.className = 'data-status ' + (kind || '');
+    statusEl.className = 'chip ' + ({ ok: 'ok', error: 'down' }[kind] || '');
     statusMsg.textContent = msg;
+}
+
+/* deck-chart-theme — read token values at chart-build time so the 60s
+   auto-refresh and OS theme flips both pick up the current palette. */
+function deckChartTheme() {
+    const css = getComputedStyle(document.documentElement);
+    const v = (n) => css.getPropertyValue(n).trim();
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    Chart.defaults.color = v('--muted');
+    Chart.defaults.borderColor = dark ? 'rgba(255,255,255,0.07)' : '#e3e5f0';
+    Chart.defaults.font.family = v('--font-sans');
+    Chart.defaults.plugins.tooltip.backgroundColor = v('--bg-raised');
+    Chart.defaults.plugins.tooltip.titleColor = v('--text');
+    Chart.defaults.plugins.tooltip.bodyColor = v('--muted');
+    Chart.defaults.plugins.tooltip.borderColor = Chart.defaults.borderColor;
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    return {
+        accent: v('--accent'), accentDeep: v('--accent-deep'), magenta: v('--magenta'),
+        live: v('--live'), warn: v('--warn'), down: v('--down'),
+        muted: v('--muted'), faint: v('--faint'),
+        grid: Chart.defaults.borderColor,
+        accentFill: dark ? 'rgba(255,154,68,0.12)' : 'rgba(201,95,22,0.10)',
+        magentaFill: 'rgba(194,62,140,0.15)',
+    };
 }
 
 async function fetchJSON(url, opts = {}) {
@@ -462,7 +608,7 @@ function fmtPct(v, digits = 2) {
 function setText(id, text, dir) {
     const el = document.getElementById(id);
     el.textContent = text;
-    el.classList.remove('up', 'down', 'amber');
+    el.classList.remove('up', 'down', 'warn');
     if (dir) el.classList.add(dir);
 }
 
@@ -596,6 +742,7 @@ async function loadPriceHistory() {
     const data = await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=90&interval=daily');
     const labels = data.prices.map(p => new Date(p[0]).toISOString().slice(5, 10));
     const values = data.prices.map(p => p[1]);
+    const T = deckChartTheme();
     if (priceChart) priceChart.destroy();
     priceChart = new Chart(document.getElementById('priceChart'), {
         type: 'line',
@@ -604,8 +751,8 @@ async function loadPriceHistory() {
             datasets: [{
                 label: 'BTC/USD',
                 data: values,
-                borderColor: '#f7931a',
-                backgroundColor: 'rgba(247,147,26,0.15)',
+                borderColor: T.accent,
+                backgroundColor: T.accentFill,
                 borderWidth: 2,
                 fill: true,
                 pointRadius: 0,
@@ -618,7 +765,7 @@ async function loadPriceHistory() {
             plugins: { legend: { display: false } },
             scales: {
                 x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
-                y: { ticks: { callback: v => fmtUSD(v, 0) }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                y: { ticks: { callback: v => fmtUSD(v, 0) }, grid: { color: T.grid } }
             }
         }
     });
@@ -677,6 +824,7 @@ async function loadFeeHistogram(mempool) {
         if (b) b.v += vsize / 1_000_000;
     });
 
+    const T = deckChartTheme();
     if (feeChart) feeChart.destroy();
     feeChart = new Chart(document.getElementById('feeChart'), {
         type: 'bar',
@@ -685,7 +833,7 @@ async function loadFeeHistogram(mempool) {
             datasets: [{
                 label: 'vMB',
                 data: buckets.map(b => b.v),
-                backgroundColor: '#1b1f4b',
+                backgroundColor: T.live,
                 borderRadius: 4,
             }]
         },
@@ -697,19 +845,20 @@ async function loadFeeHistogram(mempool) {
                 tooltip: { callbacks: { label: ctx => `${ctx.parsed.y.toFixed(2)} vMB` } }
             },
             scales: {
-                x: { grid: { display: false }, title: { display: true, text: 'sat/vB', color: '#666', font: { size: 11 } } },
-                y: { ticks: { callback: v => v + ' vMB' }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                x: { grid: { display: false }, title: { display: true, text: 'sat/vB', color: T.muted, font: { size: 11 } } },
+                y: { ticks: { callback: v => v + ' vMB' }, grid: { color: T.grid } }
             }
         }
     });
 }
 
+/* CSS var() strings so the label re-tints automatically on theme flips */
 function fgClassification(v) {
-    if (v <= 24) return { label: 'Extreme Fear', color: '#d32f2f' };
-    if (v <= 49) return { label: 'Fear',         color: '#f7931a' };
-    if (v <= 54) return { label: 'Neutral',      color: '#d4a017' };
-    if (v <= 74) return { label: 'Greed',        color: '#7ec544' };
-    return                 { label: 'Extreme Greed', color: '#1a9e4a' };
+    if (v <= 24) return { label: 'Extreme Fear', color: 'var(--down)' };
+    if (v <= 49) return { label: 'Fear',         color: 'var(--accent)' };
+    if (v <= 54) return { label: 'Neutral',      color: 'var(--warn)' };
+    if (v <= 74) return { label: 'Greed',        color: 'var(--live)' };
+    return                 { label: 'Extreme Greed', color: 'var(--live)' };
 }
 
 async function loadFearGreed() {
@@ -732,6 +881,7 @@ async function loadFearGreed() {
 
     const labels = list.map(d => new Date(d.timestamp * 1000).toISOString().slice(5, 10));
     const values = list.map(d => parseInt(d.value, 10));
+    const T = deckChartTheme();
     if (fgChart) fgChart.destroy();
     fgChart = new Chart(document.getElementById('fgChart'), {
         type: 'line',
@@ -740,8 +890,8 @@ async function loadFearGreed() {
             datasets: [{
                 label: 'F&G',
                 data: values,
-                borderColor: '#c23e8c',
-                backgroundColor: 'rgba(194,62,140,0.15)',
+                borderColor: T.magenta,
+                backgroundColor: T.magentaFill,
                 borderWidth: 2,
                 fill: true,
                 pointRadius: 0,
@@ -754,7 +904,7 @@ async function loadFearGreed() {
             plugins: { legend: { display: false } },
             scales: {
                 x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
-                y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } }
+                y: { min: 0, max: 100, grid: { color: T.grid } }
             }
         }
     });
@@ -784,6 +934,30 @@ async function refresh() {
 }
 
 refreshBtn.addEventListener('click', refresh);
+
+// Re-tint live charts immediately when the OS theme flips mid-session
+// (charts also rebuild with fresh token values on the 60s auto-refresh).
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    const T = deckChartTheme();
+    if (priceChart) {
+        priceChart.data.datasets[0].borderColor = T.accent;
+        priceChart.data.datasets[0].backgroundColor = T.accentFill;
+        priceChart.options.scales.y.grid.color = T.grid;
+        priceChart.update('none');
+    }
+    if (feeChart) {
+        feeChart.data.datasets[0].backgroundColor = T.live;
+        feeChart.options.scales.x.title.color = T.muted;
+        feeChart.options.scales.y.grid.color = T.grid;
+        feeChart.update('none');
+    }
+    if (fgChart) {
+        fgChart.data.datasets[0].borderColor = T.magenta;
+        fgChart.data.datasets[0].backgroundColor = T.magentaFill;
+        fgChart.options.scales.y.grid.color = T.grid;
+        fgChart.update('none');
+    }
+});
 
 refresh();
 setInterval(refresh, 60_000);
