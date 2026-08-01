@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blockwatch — Bitcoin On-Chain Dashboard</title>
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0d1c">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6fb">
+    <meta name="theme-color" content="#0a0d1c">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* ===== Observation Deck design tokens ===== */
+        /* ===== Observation Deck design tokens — dark only ===== */
         :root {
-            color-scheme: dark light;
+            color-scheme: dark;
 
             /* surfaces */
             --bg: #0a0d1c;
@@ -45,7 +44,7 @@
             --tag-bg: rgba(255, 154, 68, 0.10);
             --tag-text: #ffb877;
             --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-            --btn-ink: #0a0d1c;          /* text on solid accent buttons */
+            --btn-ink: #0a0d1c;          /* dark ink on orange — white-on-orange fails contrast */
             --btc: #f7931a;              /* reserved: the ₿ glyph ONLY, never UI accents */
 
             /* type */
@@ -56,32 +55,6 @@
             --radius-card: 12px;
             --radius-control: 8px;
             --radius-pill: 999px;
-        }
-
-        @media (prefers-color-scheme: light) {
-            :root {
-                --bg: #f5f6fb;
-                --bg-raised: #ffffff;
-                --card: #ffffff;
-                --card-chrome: #eceef7;
-                --border: #dcdeeb;
-                --border-hover: rgba(232, 121, 43, 0.6);
-                --text: #1b1f4b;
-                --muted: #4d5378;
-                --faint: #6a7095;
-                --accent: #c95f16;       /* darkened for small-text contrast on white */
-                --accent-deep: #a84c09;
-                --tag-bg: rgba(232, 121, 43, 0.10);
-                --tag-text: #a3540e;
-                --live: #148a4d;
-                --warn: #8a6400;         /* darkened for small-text contrast on white */
-                --down: #d64545;
-                --live-bg: rgba(20, 138, 77, 0.08);
-                --warn-bg: rgba(212, 160, 23, 0.12);
-                --down-bg: rgba(214, 69, 69, 0.08);
-                --shadow: 0 10px 30px rgba(27, 31, 75, 0.10);
-                --btn-ink: #ffffff;      /* white on the darker light-mode accent passes contrast */
-            }
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -561,14 +534,13 @@ function setStatus(kind, msg) {
     statusMsg.textContent = msg;
 }
 
-/* deck-chart-theme — read token values at chart-build time so the 60s
-   auto-refresh and OS theme flips both pick up the current palette. */
+/* deck-chart-theme — read token values at chart-build time so charts
+   rebuilt by the 60s auto-refresh always match the current palette. */
 function deckChartTheme() {
     const css = getComputedStyle(document.documentElement);
     const v = (n) => css.getPropertyValue(n).trim();
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
     Chart.defaults.color = v('--muted');
-    Chart.defaults.borderColor = dark ? 'rgba(255,255,255,0.07)' : '#e3e5f0';
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
     Chart.defaults.font.family = v('--font-sans');
     Chart.defaults.plugins.tooltip.backgroundColor = v('--bg-raised');
     Chart.defaults.plugins.tooltip.titleColor = v('--text');
@@ -580,7 +552,7 @@ function deckChartTheme() {
         live: v('--live'), warn: v('--warn'), down: v('--down'),
         muted: v('--muted'), faint: v('--faint'),
         grid: Chart.defaults.borderColor,
-        accentFill: dark ? 'rgba(255,154,68,0.12)' : 'rgba(201,95,22,0.10)',
+        accentFill: 'rgba(255,154,68,0.12)',
         magentaFill: 'rgba(194,62,140,0.15)',
     };
 }
@@ -934,30 +906,6 @@ async function refresh() {
 }
 
 refreshBtn.addEventListener('click', refresh);
-
-// Re-tint live charts immediately when the OS theme flips mid-session
-// (charts also rebuild with fresh token values on the 60s auto-refresh).
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    const T = deckChartTheme();
-    if (priceChart) {
-        priceChart.data.datasets[0].borderColor = T.accent;
-        priceChart.data.datasets[0].backgroundColor = T.accentFill;
-        priceChart.options.scales.y.grid.color = T.grid;
-        priceChart.update('none');
-    }
-    if (feeChart) {
-        feeChart.data.datasets[0].backgroundColor = T.live;
-        feeChart.options.scales.x.title.color = T.muted;
-        feeChart.options.scales.y.grid.color = T.grid;
-        feeChart.update('none');
-    }
-    if (fgChart) {
-        fgChart.data.datasets[0].borderColor = T.magenta;
-        fgChart.data.datasets[0].backgroundColor = T.magentaFill;
-        fgChart.options.scales.y.grid.color = T.grid;
-        fgChart.update('none');
-    }
-});
 
 refresh();
 setInterval(refresh, 60_000);
