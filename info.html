@@ -324,7 +324,7 @@
                 <span class="metric-name">Gold Market Cap</span>
                 <span class="metric-source">Computed</span>
             </div>
-            <p>Gold price × ~6.835 billion troy ounces of above-ground gold. The supply estimate comes from the World Gold Council (~212,582 tonnes × 32,150.7 troy oz/tonne) and updates slowly enough that a fixed constant works fine. As of 2025, this number is in the $18–22 trillion range.</p>
+            <p>Gold price × ~6.835 billion troy ounces of above-ground gold. The supply estimate comes from the World Gold Council (~212,582 tonnes × 32,150.7 troy oz/tonne) and updates slowly enough that a fixed constant works fine. As of 2026, this number is in the $25–30 trillion range.</p>
             <div class="why"><strong>Why it matters:</strong> gold is the historical "monetary asset" benchmark. Its market cap is the standard measuring stick for any new contender — including Bitcoin.</div>
         </div>
 
@@ -353,7 +353,7 @@
                 <span class="metric-name">$1T Pace</span>
                 <span class="metric-source">TreasuryDirect</span>
             </div>
-            <p>How many days, on average, the US currently takes to add another trillion dollars of debt. Computed by querying TreasuryDirect for today's debt total <em>and</em> the debt total ~365 days ago, then extrapolating the daily growth rate. The subtitle shows the implied annual pace in trillions per year. As of 2025, the US adds roughly $1T every 100–150 days.</p>
+            <p>How many days, on average, the US currently takes to add another trillion dollars of debt. Computed by querying TreasuryDirect for today's debt total <em>and</em> the debt total ~365 days ago, then extrapolating the daily growth rate. The subtitle shows the implied annual pace in trillions per year. As of 2026, the US adds roughly $1T every 110–130 days.</p>
             <div class="why"><strong>Why it matters:</strong> debt as <em>velocity</em>, not just a static number. The total figure is shocking; the pace is what tells you whether things are accelerating or stabilizing. Watching this card move month-over-month is more informative than watching the headline total tick up.</div>
         </div>
 
@@ -362,7 +362,7 @@
                 <span class="metric-name">US National Debt</span>
                 <span class="metric-source">TreasuryDirect</span>
             </div>
-            <p>The total US public debt outstanding, sourced from the Treasury Department's official "Debt to the Penny" feed. Updated each business day. As of 2025, this number sits north of $36 trillion and grows by roughly $1 trillion every ~100 days.</p>
+            <p>The total US public debt outstanding, sourced from the Treasury Department's official "Debt to the Penny" feed. Updated each business day. As of 2026, this number sits near $40 trillion and grows by roughly $1 trillion every ~120 days.</p>
             <div class="why"><strong>Why it matters:</strong> the denominator of every macro question about fiat purchasing power. Whether you think Bitcoin is "digital gold" or just a speculative asset, the trajectory of this number is the backdrop against which the case is argued.</div>
         </div>
 
@@ -436,7 +436,7 @@
                 <span class="metric-name">Hash Rate</span>
                 <span class="metric-source">mempool.space</span>
             </div>
-            <p>The total computational power miners are pointing at the Bitcoin network, measured in <strong>EH/s</strong> — exahashes per second. One exahash = 10<sup>18</sup> hashes. As of 2025, the network runs ~600+ EH/s.</p>
+            <p>The total computational power miners are pointing at the Bitcoin network, measured in <strong>EH/s</strong> — exahashes per second. One exahash = 10<sup>18</sup> hashes. This is mempool.space's current estimate rather than a fixed-window average, so expect it to wobble slightly between refreshes. As of 2026, the network runs ~900+ EH/s.</p>
             <div class="why"><strong>Why it matters:</strong> hash rate is Bitcoin's security budget. More hash rate = more expensive to attack the network. Sustained hash rate growth signals miner profitability and long-term confidence; a sharp drop usually means miners shut off (price crash, energy event, regulation).</div>
         </div>
 
@@ -515,8 +515,8 @@
         </details>
 
         <details>
-            <summary>Why is hash rate measured as a 7-day average?</summary>
-            <p>Block intervals are random — anywhere from seconds to over an hour. Instantaneous hash rate is impossible to measure directly; it's always estimated from how many blocks were found in a window. A 7-day window smooths out the noise.</p>
+            <summary>How is hash rate measured?</summary>
+            <p>It isn't measured — it's <em>estimated</em>. There's no way to count how many hashes miners around the world are attempting, so the figure is inferred from how quickly recent blocks were found relative to the current difficulty. Because block intervals are random (anywhere from seconds to over an hour), any estimate carries noise, and the number will wobble between refreshes even when nothing has actually changed. Treat it as a trend indicator, not a precise reading.</p>
         </details>
 
         <details>
