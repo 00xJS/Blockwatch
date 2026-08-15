@@ -233,6 +233,28 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* Journal delta — "vs. 30 days ago" chip, hidden until history exists */
+        .card .delta {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 7px;
+            padding: 3px 9px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            background: var(--bg-raised);
+            color: var(--faint);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .card .delta.up   { color: var(--live); background: var(--live-bg); border-color: rgba(61, 220, 132, 0.25); }
+        .card .delta.down { color: var(--down); background: var(--down-bg); border-color: rgba(255, 107, 107, 0.28); }
+        .card .delta[hidden] { display: none; }
+
         .span-2 { grid-column: span 2; }
         .span-4 { grid-column: span 4; }
 
@@ -323,6 +345,30 @@
             transform: none;
         }
 
+        button.ghost {
+            font-family: var(--font-sans);
+            background: var(--bg-raised);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 7px 13px;
+            border-radius: var(--radius-control);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+        button.ghost:hover    { border-color: var(--border-hover); color: var(--accent); }
+        button.ghost:disabled { opacity: 0.5; cursor: not-allowed; border-color: var(--border); color: var(--faint); }
+
+        .journal-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0 0;
+        }
+
         .last-updated { font-variant-numeric: tabular-nums; }
 
         @media (max-width: 800px) {
@@ -359,6 +405,7 @@
                 <div class="lbl">Price (USD)</div>
                 <div id="price" class="val">&mdash;</div>
                 <div id="priceChange" class="sub">&mdash;</div>
+                <div id="priceDelta" class="delta" hidden></div>
             </div>
             <div class="card">
                 <div class="lbl">Market Cap</div>
@@ -398,6 +445,7 @@
                 <div class="lbl">Multiple of Current Price</div>
                 <div id="goldMultCurrent" class="val">&mdash;</div>
                 <div class="sub">to reach gold parity</div>
+                <div id="goldMultDelta" class="delta" hidden></div>
             </div>
         </div>
 
@@ -422,6 +470,63 @@
                 <div class="lbl">Multiple of Current Price</div>
                 <div id="debtMultCurrent" class="val">&mdash;</div>
                 <div class="sub">how high BTC must climb</div>
+                <div id="debtMultDelta" class="delta" hidden></div>
+            </div>
+            <div class="card span-2">
+                <div class="lbl">Debt per US Household</div>
+                <div id="debtPerHousehold" class="val">&mdash;</div>
+                <div class="sub">~133M households</div>
+            </div>
+            <div class="card span-2">
+                <div class="lbl">Debt per US Person</div>
+                <div id="debtPerPerson" class="val">&mdash;</div>
+                <div class="sub">~342M people</div>
+            </div>
+        </div>
+
+        <h2>Bitcoin vs. Money &amp; Markets</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="lbl">US Broad Money (M2)</div>
+                <div id="m2Total" class="val">&mdash;</div>
+                <div id="m2AsOf" class="sub">&mdash;</div>
+            </div>
+            <div class="card">
+                <div class="lbl">BTC at M2 Parity</div>
+                <div id="btcM2Parity" class="val">&mdash;</div>
+                <div class="sub">to match US broad money</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Multiple of Current Price</div>
+                <div id="m2MultCurrent" class="val">&mdash;</div>
+                <div class="sub">to reach M2 parity</div>
+                <div id="m2MultDelta" class="delta" hidden></div>
+            </div>
+            <div class="card">
+                <div class="lbl">BTC as % of M2</div>
+                <div id="btcPctM2" class="val">&mdash;</div>
+                <div class="sub">market cap ÷ broad money</div>
+            </div>
+            <div class="card">
+                <div class="lbl">US Equities Market Cap</div>
+                <div id="eqTotal" class="val">&mdash;</div>
+                <div id="eqAsOf" class="sub">&mdash;</div>
+            </div>
+            <div class="card">
+                <div class="lbl">BTC at Equity Parity</div>
+                <div id="btcEqParity" class="val">&mdash;</div>
+                <div class="sub">to match all US listed stock</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Multiple of Current Price</div>
+                <div id="eqMultCurrent" class="val">&mdash;</div>
+                <div class="sub">to reach equity parity</div>
+                <div id="eqMultDelta" class="delta" hidden></div>
+            </div>
+            <div class="card">
+                <div class="lbl">BTC as % of US Equities</div>
+                <div id="btcPctEq" class="val">&mdash;</div>
+                <div class="sub">market cap ÷ listed market cap</div>
             </div>
         </div>
 
@@ -456,6 +561,65 @@
                 <div class="lbl">Circulating Supply</div>
                 <div id="supply" class="val">&mdash;</div>
                 <div id="supplyPct" class="sub">&mdash;</div>
+            </div>
+        </div>
+
+        <h2>Security &amp; Issuance</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="lbl">Miner Revenue (24h)</div>
+                <div id="minerRevenue" class="val">&mdash;</div>
+                <div id="minerRevenueUsd" class="sub">&mdash;</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Fee Share of Revenue</div>
+                <div id="feeShare" class="val">&mdash;</div>
+                <div class="sub">rest is block subsidy</div>
+                <div id="feeShareDelta" class="delta" hidden></div>
+            </div>
+            <div class="card">
+                <div class="lbl">Next Halving</div>
+                <div id="halvingEta" class="val">&mdash;</div>
+                <div id="halvingBlocks" class="sub">&mdash;</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Daily Issuance</div>
+                <div id="issuance" class="val">&mdash;</div>
+                <div id="issuanceSub" class="sub">&mdash;</div>
+            </div>
+            <div class="card span-2">
+                <div class="lbl">Mining Concentration</div>
+                <div id="poolTop3" class="val">&mdash;</div>
+                <div id="poolTop1" class="sub">&mdash;</div>
+            </div>
+            <div class="card span-2">
+                <div class="lbl">Satoshis per Person</div>
+                <div id="satsPerPerson" class="val">&mdash;</div>
+                <div class="sub">if spread evenly across ~8.25B people</div>
+            </div>
+        </div>
+
+        <h2>On-Chain Activity</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="lbl">Active Addresses</div>
+                <div id="activeAddr" class="val">&mdash;</div>
+                <div id="activeAddrDate" class="sub">&mdash;</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Transactions (24h)</div>
+                <div id="txCount" class="val">&mdash;</div>
+                <div class="sub">confirmed on-chain</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Lightning Capacity</div>
+                <div id="lnCapacity" class="val">&mdash;</div>
+                <div id="lnCapacityPct" class="sub">&mdash;</div>
+            </div>
+            <div class="card">
+                <div class="lbl">Lightning Channels</div>
+                <div id="lnChannels" class="val">&mdash;</div>
+                <div id="lnNodes" class="sub">&mdash;</div>
             </div>
         </div>
 
@@ -503,6 +667,14 @@
             <span id="lastUpdated" class="chip last-updated">&mdash;</span>
         </div>
 
+        <div class="journal-row">
+            <span id="journalStatus" class="chip">Journal: &mdash;</span>
+            <button id="journalExport" class="ghost" type="button">Export history</button>
+            <button id="journalImport" class="ghost" type="button">Import</button>
+            <button id="journalRebuild" class="ghost" type="button">Rebuild from APIs</button>
+            <input id="journalFile" type="file" accept="application/json,.json" hidden>
+        </div>
+
         <footer class="footer">
             <a href="https://observation-deck.netlify.app/">Observation Deck</a> &nbsp;&middot;&nbsp;
             <a href="info.html">About metrics</a> &nbsp;&middot;&nbsp;
@@ -511,7 +683,9 @@
             <a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a> ·
             <a href="https://www.blockchain.com/explorer" target="_blank" rel="noopener">Blockchain.com</a> ·
             <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">alternative.me</a> ·
-            <a href="https://fiscaldata.treasury.gov/" target="_blank" rel="noopener">TreasuryDirect</a>
+            <a href="https://fiscaldata.treasury.gov/" target="_blank" rel="noopener">TreasuryDirect</a> ·
+            <a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">CoinMetrics</a> ·
+            <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank</a>
         </footer>
     </div>
 
@@ -523,6 +697,16 @@ const TARGET_SUPPLY = 21_000_000;
 // that a fixed constant is fine for dashboard purposes.
 const TOTAL_GOLD_OZ = 6_835_000_000;
 
+// Slow-moving population constants, same technique as TOTAL_GOLD_OZ:
+// they drift by ~1%/year, far slower than anything they divide into.
+const US_HOUSEHOLDS = 133_000_000;   // US Census, ~2026
+const US_POPULATION = 342_000_000;   // US Census, ~2026
+const WORLD_POPULATION = 8_250_000_000; // UN World Population Prospects, ~2026
+
+// Bitcoin consensus constants — no API needed, this is pure arithmetic.
+const HALVING_INTERVAL = 210_000;
+const BLOCKS_PER_DAY = 144;
+
 const statusEl  = document.getElementById('status');
 const statusMsg = document.getElementById('statusMsg');
 const refreshBtn = document.getElementById('refreshBtn');
@@ -533,6 +717,36 @@ function setStatus(kind, msg) {
     statusEl.className = 'chip ' + ({ ok: 'ok', error: 'down' }[kind] || '');
     statusMsg.textContent = msg;
 }
+
+/* Reading a value off a chart used to require landing the cursor within
+   a pixel of an invisible point: Chart.js defaults to intersect:true, and
+   these datasets draw with pointRadius 0. Anywhere in a column now
+   selects that column's point, on mouse and on touch alike. */
+const DECK_INTERACTION = { mode: 'index', intersect: false, axis: 'x' };
+
+/* Vertical crosshair marking the point being read. Chart.js has no
+   built-in equivalent, and without it an index-mode tooltip leaves you
+   guessing which x-position it belongs to. */
+const crosshairPlugin = {
+    id: 'deckCrosshair',
+    afterDatasetsDraw(chart) {
+        const active = chart.tooltip?.getActiveElements?.() || [];
+        if (!active.length) return;
+        const { ctx, chartArea } = chart;
+        const x = active[0].element.x;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x, chartArea.top);
+        ctx.lineTo(x, chartArea.bottom);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = getComputedStyle(document.documentElement)
+            .getPropertyValue('--faint').trim() || '#6c7299';
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.restore();
+    },
+};
+Chart.register(crosshairPlugin);
 
 /* deck-chart-theme — read token values at chart-build time so charts
    rebuilt by the 60s auto-refresh always match the current palette. */
@@ -547,6 +761,10 @@ function deckChartTheme() {
     Chart.defaults.plugins.tooltip.bodyColor = v('--muted');
     Chart.defaults.plugins.tooltip.borderColor = Chart.defaults.borderColor;
     Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.displayColors = false;
+    Chart.defaults.plugins.tooltip.titleFont = { family: v('--font-mono'), size: 11 };
+    Chart.defaults.plugins.tooltip.bodyFont = { size: 13, weight: '600' };
     return {
         accent: v('--accent'), accentDeep: v('--accent-deep'), magenta: v('--magenta'),
         live: v('--live'), warn: v('--warn'), down: v('--down'),
@@ -557,8 +775,20 @@ function deckChartTheme() {
     };
 }
 
+const pause = (ms) => new Promise(r => setTimeout(r, ms));
+
 async function fetchJSON(url, opts = {}) {
-    const res = await fetch(url, opts);
+    let res;
+    try {
+        res = await fetch(url, opts);
+    } catch (err) {
+        // A rejected fetch is usually a rate-limited response served
+        // without CORS headers, which the browser cannot distinguish
+        // from a genuine network failure. Say so rather than reporting
+        // a bare "Failed to fetch".
+        throw new Error(`network or rate limit blocked ${new URL(url).hostname}`);
+    }
+    if (res.status === 429) throw new Error(`rate limited by ${new URL(url).hostname} — try again shortly`);
     if (!res.ok) throw new Error(`HTTP ${res.status} on ${url}`);
     return res.json();
 }
@@ -582,6 +812,230 @@ function setText(id, text, dir) {
     el.textContent = text;
     el.classList.remove('up', 'down', 'warn');
     if (dir) el.classList.add(dir);
+}
+
+/* ==================================================================
+   Journal — the dashboard's memory.
+
+   info.html tells the reader to track these numbers month-over-month,
+   which a stateless page makes impossible. This keeps one snapshot per
+   UTC day in localStorage so the macro cards can show a real delta.
+
+   Deliberately client-side: the history stays on the reader's own
+   machine, which is a stronger version of the keyless/no-backend
+   promise than a server-side history would be.
+   ================================================================== */
+const JOURNAL_KEY = 'blockwatch.journal.v1';
+const BACKFILL_KEY = 'blockwatch.backfilled.v1';
+const JOURNAL_MAX_ENTRIES = 420;   // ~14 months of daily snapshots
+const DELTA_WINDOW_DAYS = 30;
+const DELTA_TOLERANCE_DAYS = 6;    // nearest snapshot within ±6d counts
+
+function utcDay(ts = Date.now()) {
+    return new Date(ts).toISOString().slice(0, 10);
+}
+function dayDiff(a, b) {
+    return Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
+}
+
+// Parsed once and held in memory: lookback() runs several times per
+// refresh, and re-parsing localStorage each time is pure waste.
+let journalCache = null;
+let storageBroken = false;   // private mode, quota, or a data: URL
+
+function readJournal() {
+    if (journalCache) return journalCache;
+    if (storageBroken) return (journalCache = []);
+    try {
+        const raw = localStorage.getItem(JOURNAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        journalCache = Array.isArray(parsed) ? parsed.filter(e => e && typeof e.d === 'string') : [];
+    } catch (err) {
+        // Warn once, then stay quiet — the dashboard works fine without
+        // a journal, it just can't remember anything between sessions.
+        console.warn('Journal storage unavailable, history disabled:', err.message);
+        storageBroken = true;
+        journalCache = [];
+    }
+    return journalCache;
+}
+
+function writeJournal(entries) {
+    const trimmed = entries
+        .slice()
+        .sort((a, b) => a.d.localeCompare(b.d))
+        .slice(-JOURNAL_MAX_ENTRIES);
+    journalCache = trimmed;
+    if (!storageBroken) {
+        try {
+            localStorage.setItem(JOURNAL_KEY, JSON.stringify(trimmed));
+        } catch (err) {
+            console.warn('Journal could not be saved, history disabled:', err.message);
+            storageBroken = true;
+        }
+    }
+    return trimmed;
+}
+
+function storageGet(key) {
+    if (storageBroken) return null;
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+function storageSet(key, value) {
+    if (storageBroken) return;
+    try { localStorage.setItem(key, value); } catch { /* non-fatal */ }
+}
+
+// Merge fields into today's entry, leaving earlier days untouched.
+function recordToday(fields) {
+    const defined = Object.fromEntries(
+        Object.entries(fields).filter(([, v]) => Number.isFinite(v))
+    );
+    if (!Object.keys(defined).length) return;
+    const entries = readJournal();
+    const today = utcDay();
+    const existing = entries.find(e => e.d === today);
+    if (existing) Object.assign(existing, defined);
+    else entries.push({ d: today, ...defined });
+    writeJournal(entries);
+}
+
+// Closest snapshot to `days` ago that actually carries this field.
+function lookback(field, days = DELTA_WINDOW_DAYS) {
+    const target = utcDay(Date.now() - days * 86400000);
+    let best = null, bestGap = Infinity;
+    for (const e of readJournal()) {
+        if (!Number.isFinite(e[field])) continue;
+        const gap = Math.abs(dayDiff(e.d, target));
+        if (gap <= DELTA_TOLERANCE_DAYS && gap < bestGap) { best = e; bestGap = gap; }
+    }
+    return best ? { value: best[field], date: best.d, age: -dayDiff(best.d, utcDay()) } : null;
+}
+
+/* Render a "vs. 30 days ago" chip.
+   `invert` flips the colour semantics: for the gold and debt multiples a
+   FALLING number is the bullish direction, since it means BTC is closing
+   the gap rather than widening it. */
+function renderDelta(elId, current, field, { invert = false } = {}) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const prior = Number.isFinite(current) ? lookback(field) : null;
+    if (!prior || prior.value === 0) { el.hidden = true; return; }
+
+    const pct = ((current - prior.value) / Math.abs(prior.value)) * 100;
+    const rising = pct >= 0;
+    const good = invert ? !rising : rising;
+
+    el.hidden = false;
+    el.className = 'delta ' + (Math.abs(pct) < 0.05 ? '' : (good ? 'up' : 'down'));
+    el.textContent = `${rising ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% · ${prior.age}d`;
+    el.title = `${prior.date}: ${prior.value.toLocaleString('en-US', { maximumFractionDigits: 4 })}`;
+}
+
+function updateJournalStatus() {
+    const entries = readJournal();
+    const el = document.getElementById('journalStatus');
+    if (storageBroken) {
+        el.textContent = 'Journal: unavailable';
+        el.title = 'This browser is blocking local storage, so history cannot be kept.';
+        return;
+    }
+    if (!entries.length) {
+        el.textContent = 'Journal: empty';
+        return;
+    }
+    const span = dayDiff(entries[entries.length - 1].d, entries[0].d) + 1;
+    el.textContent = `Journal: ${entries.length} days · since ${entries[0].d}`;
+    el.title = `Covering ${span} calendar days, stored locally in this browser only.`;
+}
+
+/* One-time backfill so the deltas are useful immediately instead of in a
+   month. Every series here is reconstructable from public history:
+     - BTC price, and supply derived as market cap ÷ price
+     - gold spot via PAX Gold
+     - US debt via TreasuryDirect (business days, forward-filled)
+   Failure is non-fatal; the journal simply starts accumulating today. */
+async function backfillJournal({ force = false } = {}) {
+    if (!force && storageGet(BACKFILL_KEY)) return { skipped: true };
+
+    // Sequential, not Promise.all: three concurrent heavy requests is the
+    // surest way to trip CoinGecko's free-tier limiter, and a 429 there
+    // comes back without CORS headers — which the browser reports as an
+    // opaque "CORS policy" failure rather than a rate limit.
+    const btc = await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=365&interval=daily');
+    await pause(1200);
+    const gold = await fetchJSON('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=365&interval=daily');
+    const debt = await fetchJSON(
+        'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny' +
+        `?filter=record_date:gte:${utcDay(Date.now() - 366 * 86400000)}&sort=record_date&page[size]=400`);
+
+    // Annual money/equity figures, so past days can be matched to the
+    // figure that was current for their year. Non-fatal if unavailable.
+    if (!annualSeries) {
+        try {
+            const wb = await fetchJSON(WORLD_BANK_URL);
+            const wbRows = Array.isArray(wb) && Array.isArray(wb[1]) ? wb[1] : [];
+            if (wbRows.length) {
+                annualSeries = { m2: seriesFor(wbRows, M2_INDICATOR), eq: seriesFor(wbRows, EQ_INDICATOR) };
+            }
+        } catch (err) {
+            console.warn('Annual series unavailable for backfill:', err.message);
+        }
+    }
+
+    const priceByDay = new Map();
+    const supplyByDay = new Map();
+    (btc.prices || []).forEach(([ts, p], i) => {
+        const day = utcDay(ts);
+        priceByDay.set(day, p);
+        const mcap = btc.market_caps?.[i]?.[1];
+        if (Number.isFinite(mcap) && p > 0) supplyByDay.set(day, mcap / p);
+    });
+
+    const goldByDay = new Map();
+    (gold.prices || []).forEach(([ts, p]) => goldByDay.set(utcDay(ts), p));
+
+    // Treasury only publishes on business days — carry the last figure
+    // forward so weekends still resolve to the most recent known debt.
+    const debtRows = (debt.data || [])
+        .map(r => ({ d: r.record_date, v: parseFloat(r.tot_pub_debt_out_amt) }))
+        .filter(r => Number.isFinite(r.v))
+        .sort((a, b) => a.d.localeCompare(b.d));
+
+    const merged = new Map(readJournal().map(e => [e.d, e]));
+    let debtIdx = 0, lastDebt = null;
+
+    for (const day of [...priceByDay.keys()].sort()) {
+        while (debtIdx < debtRows.length && debtRows[debtIdx].d <= day) {
+            lastDebt = debtRows[debtIdx].v;
+            debtIdx++;
+        }
+        const price = priceByDay.get(day);
+        const supply = supplyByDay.get(day);
+        const goldPrice = goldByDay.get(day);
+        if (!Number.isFinite(price) || price <= 0) continue;
+
+        const entry = merged.get(day) || { d: day };
+        entry.price = price;
+        if (Number.isFinite(goldPrice) && Number.isFinite(supply) && supply > 0) {
+            entry.goldMult = (goldPrice * TOTAL_GOLD_OZ / supply) / price;
+        }
+        if (Number.isFinite(lastDebt) && Number.isFinite(supply) && supply > 0) {
+            entry.debtMult = (lastDebt / supply) / price;
+        }
+        if (annualSeries && Number.isFinite(supply) && supply > 0) {
+            const year = Number(day.slice(0, 4));
+            const m2v = valueForYear(annualSeries.m2, year);
+            const eqv = valueForYear(annualSeries.eq, year);
+            if (Number.isFinite(m2v)) entry.m2Mult = (m2v / supply) / price;
+            if (Number.isFinite(eqv)) entry.eqMult = (eqv / supply) / price;
+        }
+        merged.set(day, entry);
+    }
+
+    const written = writeJournal([...merged.values()]);
+    storageSet(BACKFILL_KEY, new Date().toISOString());
+    return { skipped: false, days: written.length };
 }
 
 // Cache key market values so other loaders (e.g. loadMacroDebt) can
@@ -609,6 +1063,17 @@ async function loadMarket() {
         supply:    m.circulating_supply,
         marketCap: m.market_cap.usd,
     };
+
+    // Scarcity at human scale: every satoshi that will ever exist,
+    // divided by everyone alive.
+    const satsEach = (m.circulating_supply * 1e8) / WORLD_POPULATION;
+    setText('satsPerPerson', `${Math.round(satsEach).toLocaleString()} sats`);
+
+    recordToday({ price: marketSnapshot.price });
+    renderDelta('priceDelta', marketSnapshot.price, 'price');
+
+    // World Bank data may already be in hand from an earlier refresh.
+    renderMoneyDerived();
 }
 
 // US national debt vs. Bitcoin supply.
@@ -638,6 +1103,13 @@ async function loadMacroDebt() {
 
     setText('debtPerBtc',      '$' + fmtCompact(pricePerBTC));
     setText('debtMultCurrent', `${multCurrent.toFixed(1)}× current`);
+
+    // Abstract trillions made legible.
+    setText('debtPerHousehold', fmtUSD(totalDebt / US_HOUSEHOLDS, 0));
+    setText('debtPerPerson',    fmtUSD(totalDebt / US_POPULATION, 0));
+
+    recordToday({ debtMult: multCurrent });
+    renderDelta('debtMultDelta', multCurrent, 'debtMult', { invert: true });
 
     // $1T Pace — second TreasuryDirect call for the debt total ~1 year
     // ago, then extrapolate the daily growth rate to "days per trillion."
@@ -701,6 +1173,9 @@ async function loadMacroGold() {
     setText('goldMcap',         '$' + fmtCompact(goldMcap));
     setText('btcGoldParity',    '$' + fmtCompact(parity));
     setText('goldMultCurrent', `${goldMultCurrent.toFixed(1)}× current`);
+
+    recordToday({ goldMult: goldMultCurrent });
+    renderDelta('goldMultDelta', goldMultCurrent, 'goldMult', { invert: true });
     setText('goldPrice',        fmtUSD(goldPrice, 0));
     if (Number.isFinite(goldChange)) {
         setText('goldChange', `${fmtPct(goldChange)} 24h · per troy oz`,
@@ -710,9 +1185,107 @@ async function loadMacroGold() {
     }
 }
 
+/* The 90-day chart is daily-granularity data, so refetching it on every
+   60-second refresh spent a CoinGecko request per minute to redraw an
+   identical line. Cached for an hour, which keeps headroom under the
+   free-tier rate limit for the history backfill. */
+const PRICE_HISTORY_TTL_MS = 60 * 60 * 1000;
+let priceHistoryCache = null;
+
+/* Bitcoin against US broad money and US equities.
+
+   info.html has said since the first commit that market cap "is often
+   used to compare BTC's size to publicly traded companies, gold, or M2
+   money supply." Gold was built; these are the other two.
+
+   Source: the World Bank's open data API — keyless, CORS-friendly, and
+   the only route to these figures that doesn't require registration.
+   FRED publishes M2 more promptly but sends no CORS header, so it can't
+   be read from the browser. The trade-off is that World Bank data is
+   annual, so the denominators step once a year rather than moving daily.
+
+   Both indicators come back in a single request via the `source=2`
+   semicolon syntax. The full series is cached for the history backfill. */
+const WORLD_BANK_URL =
+    'https://api.worldbank.org/v2/country/USA/indicator/FM.LBL.BMNY.CN;CM.MKT.LCAP.CD' +
+    '?format=json&mrv=8&source=2';
+const M2_INDICATOR = 'FM.LBL.BMNY.CN';
+const EQ_INDICATOR = 'CM.MKT.LCAP.CD';
+let annualSeries = null;   // { m2: [{year, value}], eq: [...] }, newest first
+
+function seriesFor(rows, id) {
+    return rows
+        .filter(r => r?.indicator?.id === id && Number.isFinite(Number(r.value)))
+        .map(r => ({ year: Number(r.date), value: Number(r.value) }))
+        .sort((a, b) => b.year - a.year);
+}
+
+// Most recent annual figure at or before a given year.
+function valueForYear(series, year) {
+    return series?.find(p => p.year <= year)?.value ?? series?.[series.length - 1]?.value ?? null;
+}
+
+/* The parity, multiple and share figures need BTC's price and supply;
+   the raw denominators don't. Kept separate so a CoinGecko rate-limit
+   doesn't blank the whole section, and so whichever of the two loaders
+   finishes last fills in the derived numbers without waiting 60s. */
+function renderMoneyDerived() {
+    if (!annualSeries || !marketSnapshot) return;
+    const { price, supply, marketCap } = marketSnapshot;
+    if (!(price > 0) || !(supply > 0)) return;
+
+    const derive = (series, ids) => {
+        const latest = series?.[0];
+        if (!latest) return null;
+        const parity = latest.value / supply;
+        const mult = parity / price;
+        setText(ids.parity, '$' + fmtCompact(parity));
+        setText(ids.mult, `${mult.toFixed(1)}× current`);
+        setText(ids.pct, `${(marketCap / latest.value * 100).toFixed(2)}%`);
+        return mult;
+    };
+
+    const m2Mult = derive(annualSeries.m2, { parity: 'btcM2Parity', mult: 'm2MultCurrent', pct: 'btcPctM2' });
+    const eqMult = derive(annualSeries.eq, { parity: 'btcEqParity', mult: 'eqMultCurrent', pct: 'btcPctEq' });
+
+    recordToday({ m2Mult, eqMult });
+    renderDelta('m2MultDelta', m2Mult, 'm2Mult', { invert: true });
+    renderDelta('eqMultDelta', eqMult, 'eqMult', { invert: true });
+}
+
+async function loadMacroMoney() {
+    const data = await fetchJSON(WORLD_BANK_URL);
+    const rows = Array.isArray(data) && Array.isArray(data[1]) ? data[1] : [];
+    if (!rows.length) throw new Error('World Bank: empty response');
+
+    annualSeries = { m2: seriesFor(rows, M2_INDICATOR), eq: seriesFor(rows, EQ_INDICATOR) };
+
+    const showTotal = (series, totalId, asOfId, label) => {
+        const latest = series?.[0];
+        if (!latest) return;
+        setText(totalId, '$' + fmtCompact(latest.value));
+        setText(asOfId, `${label} · ${latest.year}`);
+    };
+    showTotal(annualSeries.m2, 'm2Total', 'm2AsOf', 'World Bank');
+    showTotal(annualSeries.eq, 'eqTotal', 'eqAsOf', 'listed domestic cos.');
+
+    renderMoneyDerived();
+}
+
 async function loadPriceHistory() {
-    const data = await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=90&interval=daily');
+    const fresh = priceHistoryCache && (Date.now() - priceHistoryCache.ts) < PRICE_HISTORY_TTL_MS;
+    if (fresh && priceChart) return;   // nothing new to draw
+    if (!fresh) {
+        priceHistoryCache = {
+            ts: Date.now(),
+            data: await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=90&interval=daily'),
+        };
+    }
+    const data = priceHistoryCache.data;
     const labels = data.prices.map(p => new Date(p[0]).toISOString().slice(5, 10));
+    // Full dates for the tooltip — "07-16" alone is ambiguous across a year.
+    const fullDates = data.prices.map(p => new Date(p[0])
+        .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }));
     const values = data.prices.map(p => p[1]);
     const T = deckChartTheme();
     if (priceChart) priceChart.destroy();
@@ -728,13 +1301,25 @@ async function loadPriceHistory() {
                 borderWidth: 2,
                 fill: true,
                 pointRadius: 0,
+                pointHoverRadius: 4,
+                pointHoverBackgroundColor: T.accent,
+                pointHoverBorderColor: T.accent,
                 tension: 0.2,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            interaction: DECK_INTERACTION,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: items => fullDates[items[0].dataIndex],
+                        label: ctx => fmtUSD(ctx.parsed.y, 0),
+                    }
+                }
+            },
             scales: {
                 x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
                 y: { ticks: { callback: v => fmtUSD(v, 0) }, grid: { color: T.grid } }
@@ -753,6 +1338,7 @@ async function loadNetwork() {
     ]);
 
     setText('blockHeight', Number(tip).toLocaleString());
+    renderHalving(Number(tip));
 
     const tipBlock = await fetchJSON(`https://mempool.space/api/v1/blocks/${tip}`).catch(() => null);
     if (tipBlock && tipBlock.length) {
@@ -779,6 +1365,104 @@ async function loadNetwork() {
     setText('diffEta', `~${days}d to next adjustment`);
 
     return mempool;
+}
+
+/* Issuance schedule — derived entirely from the block height we already
+   fetch. No request, no API, just the consensus rules. */
+function renderHalving(tip) {
+    if (!Number.isFinite(tip) || tip <= 0) return;
+    const epoch = Math.floor(tip / HALVING_INTERVAL);
+    const subsidy = 50 / Math.pow(2, epoch);
+    const nextHeight = (epoch + 1) * HALVING_INTERVAL;
+    const blocksLeft = nextHeight - tip;
+    const daysLeft = (blocksLeft * 10) / (60 * 24);
+    const eta = new Date(Date.now() + daysLeft * 86400000)
+        .toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+
+    setText('halvingEta', `~${Math.round(daysLeft).toLocaleString()} days`);
+    setText('halvingBlocks', `${blocksLeft.toLocaleString()} blocks · ~${eta}`);
+    setText('issuance', `${(subsidy * BLOCKS_PER_DAY).toFixed(1)} BTC/day`);
+    setText('issuanceSub', `${subsidy} → ${subsidy / 2} BTC per block`);
+}
+
+/* Bitcoin's actual security budget.
+   info.html calls hash rate the security budget, but hash rate is what
+   the budget buys. This is the budget: what miners are actually paid,
+   and — the number that matters long term — how much of it comes from
+   fees rather than the halving subsidy. */
+async function loadSecurity() {
+    const [rewards, pools] = await Promise.all([
+        fetchJSON(`https://mempool.space/api/v1/mining/reward-stats/${BLOCKS_PER_DAY}`),
+        fetchJSON('https://mempool.space/api/v1/mining/pools/1w'),
+    ]);
+
+    const totalReward = Number(rewards.totalReward);
+    const totalFee = Number(rewards.totalFee);
+    if (!Number.isFinite(totalReward) || totalReward <= 0) {
+        throw new Error('mempool.space: bad reward stats');
+    }
+
+    const revenueBTC = totalReward / 1e8;
+    setText('minerRevenue', `${revenueBTC.toFixed(1)} BTC`);
+    if (marketSnapshot) {
+        setText('minerRevenueUsd', `${fmtUSD(revenueBTC * marketSnapshot.price, 0)} at current price`);
+    } else {
+        setText('minerRevenueUsd', 'paid to miners in 24h');
+    }
+
+    const feePct = (totalFee / totalReward) * 100;
+    setText('feeShare', `${feePct.toFixed(2)}%`, feePct >= 10 ? 'up' : feePct >= 2 ? 'warn' : 'down');
+    recordToday({ feeShare: feePct });
+    renderDelta('feeShareDelta', feePct, 'feeShare');
+
+    // Mining concentration — who could actually reorganise the chain.
+    const list = (pools.pools || []).slice().sort((a, b) => b.blockCount - a.blockCount);
+    const window = Number(pools.blockCount);
+    if (list.length && Number.isFinite(window) && window > 0) {
+        const top3 = list.slice(0, 3).reduce((sum, p) => sum + p.blockCount, 0) / window * 100;
+        setText('poolTop3', `${top3.toFixed(1)}%`, top3 >= 50 ? 'down' : top3 >= 40 ? 'warn' : 'up');
+        setText('poolTop1', `top 3 pools · ${list[0].name} leads at ${(list[0].blockCount / window * 100).toFixed(1)}%`);
+    }
+}
+
+/* Ledger-derived activity plus the payment layer — the parts that make
+   "on-chain dashboard" an accurate description rather than a label. */
+async function loadOnChain() {
+    const [metrics, lightning] = await Promise.all([
+        fetchJSON('https://community-api.coinmetrics.io/v4/timeseries/asset-metrics' +
+                  '?assets=btc&metrics=AdrActCnt,TxCnt&page_size=3&paging_from=end'),
+        fetchJSON('https://mempool.space/api/v1/lightning/statistics/latest'),
+    ]);
+
+    // The current UTC day is still in progress, so its counts are
+    // partial — step back to the most recent complete day.
+    const today = utcDay();
+    const complete = (metrics.data || [])
+        .map(r => ({ day: String(r.time).slice(0, 10), addr: Number(r.AdrActCnt), tx: Number(r.TxCnt) }))
+        .filter(r => r.day < today && Number.isFinite(r.addr))
+        .sort((a, b) => a.day.localeCompare(b.day));
+    const latest = complete[complete.length - 1];
+
+    if (latest) {
+        setText('activeAddr', fmtCompact(latest.addr));
+        setText('activeAddrDate', `unique, on ${latest.day}`);
+        if (Number.isFinite(latest.tx)) setText('txCount', fmtCompact(latest.tx));
+        recordToday({ activeAddr: latest.addr });
+    }
+
+    const ln = lightning.latest || {};
+    const capacityBTC = Number(ln.total_capacity) / 1e8;
+    if (Number.isFinite(capacityBTC) && capacityBTC > 0) {
+        setText('lnCapacity', `${Math.round(capacityBTC).toLocaleString()} BTC`);
+        if (marketSnapshot?.supply) {
+            setText('lnCapacityPct', `${(capacityBTC / marketSnapshot.supply * 100).toFixed(3)}% of supply`);
+        }
+        recordToday({ lnCapacity: capacityBTC });
+    }
+    if (Number.isFinite(Number(ln.channel_count))) {
+        setText('lnChannels', Number(ln.channel_count).toLocaleString());
+        setText('lnNodes', `across ${Number(ln.node_count).toLocaleString()} nodes`);
+    }
 }
 
 async function loadFeeHistogram(mempool) {
@@ -812,9 +1496,19 @@ async function loadFeeHistogram(mempool) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: DECK_INTERACTION,
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: ctx => `${ctx.parsed.y.toFixed(2)} vMB` } }
+                tooltip: {
+                    callbacks: {
+                        title: items => `${items[0].label} sat/vB`,
+                        label: ctx => {
+                            const total = buckets.reduce((s, b) => s + b.v, 0);
+                            const share = total > 0 ? ` · ${(ctx.parsed.y / total * 100).toFixed(0)}% of mempool` : '';
+                            return `${ctx.parsed.y.toFixed(2)} vMB${share}`;
+                        },
+                    }
+                }
             },
             scales: {
                 x: { grid: { display: false }, title: { display: true, text: 'sat/vB', color: T.muted, font: { size: 11 } } },
@@ -852,6 +1546,8 @@ async function loadFearGreed() {
     document.getElementById('fgNeedle').setAttribute('transform', `rotate(${angle} 80 80)`);
 
     const labels = list.map(d => new Date(d.timestamp * 1000).toISOString().slice(5, 10));
+    const fullDates = list.map(d => new Date(d.timestamp * 1000)
+        .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }));
     const values = list.map(d => parseInt(d.value, 10));
     const T = deckChartTheme();
     if (fgChart) fgChart.destroy();
@@ -867,13 +1563,26 @@ async function loadFearGreed() {
                 borderWidth: 2,
                 fill: true,
                 pointRadius: 0,
+                pointHoverRadius: 4,
+                pointHoverBackgroundColor: T.magenta,
+                pointHoverBorderColor: T.magenta,
                 tension: 0.25,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            interaction: DECK_INTERACTION,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: items => fullDates[items[0].dataIndex],
+                        // The number alone is meaningless without its band.
+                        label: ctx => `${ctx.parsed.y} · ${fgClassification(ctx.parsed.y).label}`,
+                    }
+                }
+            },
             scales: {
                 x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
                 y: { min: 0, max: 100, grid: { color: T.grid } }
@@ -885,11 +1594,16 @@ async function loadFearGreed() {
 async function refresh() {
     refreshBtn.disabled = true;
     setStatus('', 'Fetching live data…');
+    // Kept independent so a CoinGecko rate-limit can't take out the
+    // mempool.space sections, and vice versa.
     const results = await Promise.allSettled([
         loadMarket().then(() => Promise.all([loadMacroDebt(), loadMacroGold()])),
+        loadMacroMoney(),
         loadPriceHistory(),
         loadNetwork().then(loadFeeHistogram),
         loadFearGreed(),
+        loadSecurity(),
+        loadOnChain(),
     ]);
     const failed = results.filter(r => r.status === 'rejected');
     const updated = new Date().toLocaleTimeString();
@@ -903,11 +1617,112 @@ async function refresh() {
         failed.forEach(f => console.warn('OnChain source error:', f.reason));
     }
     refreshBtn.disabled = false;
+    updateJournalStatus();
 }
+
+// Re-render every delta from today's stored snapshot, without spending
+// another round of API calls. Used after a backfill or an import.
+function refreshDeltasFromJournal() {
+    const today = readJournal().find(e => e.d === utcDay());
+    if (!today) return;
+    renderDelta('priceDelta',     today.price,     'price');
+    renderDelta('goldMultDelta',  today.goldMult,  'goldMult', { invert: true });
+    renderDelta('debtMultDelta',  today.debtMult,  'debtMult', { invert: true });
+    renderDelta('m2MultDelta',    today.m2Mult,    'm2Mult',   { invert: true });
+    renderDelta('eqMultDelta',    today.eqMult,    'eqMult',   { invert: true });
+    renderDelta('feeShareDelta',  today.feeShare,  'feeShare');
+}
+
+/* ---------------- Journal controls ---------------- */
+const journalFile = document.getElementById('journalFile');
+const rebuildBtn  = document.getElementById('journalRebuild');
+
+document.getElementById('journalExport').addEventListener('click', () => {
+    const entries = readJournal();
+    if (!entries.length) { setStatus('error', 'Nothing to export yet — the journal is empty.'); return; }
+    const blob = new Blob([JSON.stringify({ app: 'blockwatch', version: 1, entries }, null, 2)],
+                          { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `blockwatch-journal-${utcDay()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+});
+
+document.getElementById('journalImport').addEventListener('click', () => journalFile.click());
+
+journalFile.addEventListener('change', async () => {
+    const file = journalFile.files?.[0];
+    if (!file) return;
+    try {
+        const parsed = JSON.parse(await file.text());
+        const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+        if (!Array.isArray(incoming)) throw new Error('no entries array found');
+
+        // Merge rather than replace, so an import can only add history.
+        const merged = new Map(readJournal().map(e => [e.d, e]));
+        let added = 0;
+        for (const e of incoming) {
+            if (!e || typeof e.d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.d)) continue;
+            const clean = Object.fromEntries(
+                Object.entries(e).filter(([k, v]) => k === 'd' || Number.isFinite(v))
+            );
+            // An entry whose every value was invalid carries no data —
+            // don't create an empty day for it.
+            if (Object.keys(clean).length < 2) continue;
+            if (!merged.has(e.d)) added++;
+            merged.set(e.d, { ...merged.get(e.d), ...clean });
+        }
+        writeJournal([...merged.values()]);
+        updateJournalStatus();
+        refreshDeltasFromJournal();
+        setStatus('ok', `Imported ${incoming.length} entries · ${added} new days`);
+    } catch (err) {
+        setStatus('error', `Import failed: ${err.message}`);
+    } finally {
+        journalFile.value = '';
+    }
+});
+
+rebuildBtn.addEventListener('click', async () => {
+    rebuildBtn.disabled = true;
+    setStatus('', 'Rebuilding history from public archives…');
+    try {
+        const res = await backfillJournal({ force: true });
+        updateJournalStatus();
+        refreshDeltasFromJournal();
+        setStatus('ok', `History rebuilt · ${res.days} days on file`);
+    } catch (err) {
+        setStatus('error', `Rebuild failed: ${err.message}`);
+    } finally {
+        rebuildBtn.disabled = false;
+    }
+});
 
 refreshBtn.addEventListener('click', refresh);
 
-refresh();
+updateJournalStatus();
+
+// First load: fetch live data, then backfill history once so the
+// month-over-month deltas work immediately rather than in 30 days.
+// Deferred a few seconds so the heavy 365-day requests don't land in the
+// same rate-limit window as the initial refresh. If it fails, no flag is
+// written, so it retries on the next visit or via "Rebuild from APIs".
+refresh().then(async () => {
+    if (storageBroken || storageGet(BACKFILL_KEY)) return;
+    await pause(6000);
+    try {
+        const res = await backfillJournal();
+        if (!res.skipped) {
+            updateJournalStatus();
+            refreshDeltasFromJournal();
+        }
+    } catch (err) {
+        console.warn('History backfill deferred:', err.message);
+    }
+});
+
 setInterval(refresh, 60_000);
 </script>
 </body>

@@ -384,6 +384,115 @@
             <div class="why"><strong>Why it matters:</strong> a single number that tracks how the "BTC vs. debt" gap is closing or widening over time. Compare this to the same metric six months ago to see whether BTC is gaining or losing ground against the macro backdrop.</div>
         </div>
 
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Debt per US Household / per US Person</span>
+                <span class="metric-source">Computed</span>
+            </div>
+            <p>Total debt divided by roughly 133 million US households, and again by roughly 342 million people. Both population figures are fixed constants that drift about 1% a year &mdash; far slower than the debt they divide into &mdash; so they're treated the same way as the above-ground gold estimate.</p>
+            <div class="why"><strong>Why it matters:</strong> trillions are a number most people cannot picture. A per-household figure is one you can compare against a mortgage. It's the same quantity as the headline total, rescaled to something a human can actually hold in mind.</div>
+        </div>
+
+        <h2>Bitcoin vs. Money &amp; Markets</h2>
+
+        <div class="callout">These two comparisons complete a trio this page has named since the first version. The Market Cap entry above notes that market cap is &ldquo;often used to compare BTC's size to publicly traded companies, gold, or M2 money supply&rdquo; &mdash; gold has its own section, and these are the other two.</div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">US Broad Money (M2)</span>
+                <span class="metric-source">World Bank</span>
+            </div>
+            <p>The total stock of US dollars in circulation on the broad measure: physical cash, checking and savings deposits, and money-market balances. Roughly $30 trillion.</p>
+            <p>The figure is <strong>annual</strong>, not daily. FRED publishes M2 monthly and far more promptly, but it sends no CORS header, so a browser can't read it without a server in between &mdash; which this dashboard deliberately doesn't have. The World Bank's series is the best keyless alternative.</p>
+            <div class="why"><strong>Why it matters:</strong> the most direct answer to &ldquo;how big is Bitcoin compared to <em>money</em>?&rdquo; Gold is the monetary-asset benchmark and the debt is the fiscal backdrop, but M2 is the actual money supply Bitcoin proposes an alternative to.</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">US Equities Market Cap</span>
+                <span class="metric-source">World Bank</span>
+            </div>
+            <p>The combined market capitalisation of all listed domestic US companies &mdash; roughly $69 trillion. Also annual, from the same source.</p>
+            <div class="why"><strong>Why it matters:</strong> the &ldquo;publicly traded companies&rdquo; leg of the comparison. It's the largest denominator on this dashboard, and the one that puts Bitcoin's size in the most sobering perspective: it is a small fraction of the equity market, let alone a replacement for it.</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Parity prices, multiples, and % shares</span>
+                <span class="metric-source">Computed</span>
+            </div>
+            <p>Each denominator gets the same three treatments already used for gold and the debt: the BTC price at which Bitcoin's market cap would equal it, how many times the current price that represents, and Bitcoin's current size as a percentage of it.</p>
+            <div class="why"><strong>Why it matters:</strong> the percentages are the quickest read of the three. A single-digit share of M2 and a low-single-digit share of equities says more about where Bitcoin actually sits than any price target does.</div>
+            <div class="why"><strong>One caveat:</strong> because the denominators update annually, short-term movement in these multiples is almost entirely Bitcoin's own price moving, not the money supply or the stock market changing. Read the 30-day chips on these two cards accordingly &mdash; they are closer to a price chart than a genuine ratio change.</div>
+        </div>
+
+        <h2>Security &amp; Issuance</h2>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Miner Revenue (24h)</span>
+                <span class="metric-source">mempool.space</span>
+            </div>
+            <p>Everything paid to miners across the last 144 blocks (about a day) &mdash; the block subsidy plus all transaction fees &mdash; shown in BTC and converted at the current price.</p>
+            <div class="why"><strong>Why it matters:</strong> this is what actually pays for Bitcoin's security. Hash rate is what the money buys; this is the money. An attacker has to out-spend it.</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Fee Share of Revenue</span>
+                <span class="metric-source">mempool.space</span>
+            </div>
+            <p>What percentage of miner revenue came from transaction fees rather than the block subsidy. Today it typically runs well under 5%; the remainder is newly issued bitcoin.</p>
+            <div class="why"><strong>Why it matters:</strong> arguably the most important long-term number on this dashboard. The subsidy halves every four years and eventually reaches zero, at which point fees are the <em>entire</em> security budget. For Bitcoin to remain as secure as it is today, this number has to rise substantially over the coming decades. Watching whether it trends up is watching the central open question of Bitcoin's economic design.</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Next Halving / Daily Issuance</span>
+                <span class="metric-source">Computed</span>
+            </div>
+            <p>Every 210,000 blocks &mdash; roughly four years &mdash; the reward for mining a block is cut in half. These cards show how many blocks remain, the approximate date at ten minutes per block, and the current issuance rate. No API is involved: this is arithmetic on the block height, fixed by consensus rules since 2009.</p>
+            <div class="why"><strong>Why it matters:</strong> the halving is the mechanism behind the scarcity argument. It's the reason the supply curve is knowable decades ahead, and it's the event that forces the fee-share question above. The ETA drifts slightly because blocks don't arrive at exactly ten minutes.</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Mining Concentration</span>
+                <span class="metric-source">mempool.space</span>
+            </div>
+            <p>The share of the last week's blocks found by the three largest mining pools, and which pool leads. Coloured green below 40%, amber to 50%, red above.</p>
+            <div class="why"><strong>Why it matters:</strong> Bitcoin's security rests on no single party controlling block production. When a handful of pools coordinate a majority of hash rate, censorship and reorganisation stop being purely theoretical. Note the nuance: pools are coalitions of individual miners who can redirect their hardware elsewhere, so pool share overstates true control &mdash; but it's the number worth watching.</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Satoshis per Person</span>
+                <span class="metric-source">Computed</span>
+            </div>
+            <p>Circulating supply, expressed in satoshis, divided by roughly 8.25 billion people. One bitcoin is 100 million satoshis, so the total that will ever exist is about 2.1 quadrillion.</p>
+            <div class="why"><strong>Why it matters:</strong> the flip side of the scarcity argument. There is not, and never will be, a whole bitcoin for everyone alive &mdash; the number works out to a few hundred thousand satoshis each. It reframes &ldquo;the price is too high&rdquo; as a question about which unit you're thinking in.</div>
+        </div>
+
+        <h2>On-Chain Activity</h2>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Active Addresses / Transactions</span>
+                <span class="metric-source">CoinMetrics</span>
+            </div>
+            <p>The count of distinct addresses that sent or received value, and the number of confirmed transactions, for the most recent <em>complete</em> UTC day. The current day is deliberately skipped, because a day still in progress always reports artificially low counts.</p>
+            <div class="why"><strong>Why it matters:</strong> most of this dashboard measures price or plumbing. These two are ledger-derived economic activity &mdash; the closest available answer to &ldquo;is anyone actually using this?&rdquo; Treat address counts as a rough proxy rather than a user count: one person may control thousands of addresses, and an exchange may serve millions of customers from very few.</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">Lightning Capacity / Channels</span>
+                <span class="metric-source">mempool.space</span>
+            </div>
+            <p>Bitcoin committed to public Lightning Network channels, the number of those channels, and how many nodes they connect. Lightning is a second layer that settles payments off-chain and only touches the main chain when a channel opens or closes.</p>
+            <div class="why"><strong>Why it matters:</strong> if the argument is that Bitcoin can function as money, the base chain's five-or-so transactions per second is an obvious objection, and Lightning is the standard answer to it. Capacity as a share of total supply is small, which is itself informative. Note this counts only <em>public</em> channels &mdash; private ones are invisible by design, so the true figure is higher by an unknown margin.</div>
+        </div>
+
         <h2>Network</h2>
 
         <div class="metric">
@@ -487,11 +596,40 @@
             <div class="why"><strong>Why it matters:</strong> shows the <em>shape</em> of demand for blockspace, not just the total. If most volume is in the 1–5 sat/vB bucket, eco transactions will confirm soon. If it's clustered at 50+ sat/vB, expect sustained high fees.</div>
         </div>
 
+        <h2>History &amp; the Journal</h2>
+
+        <div class="metric">
+            <div class="metric-head">
+                <span class="metric-name">The &ldquo;vs. 30 days&rdquo; chips</span>
+                <span class="metric-source">Stored in your browser</span>
+            </div>
+            <p>Several cards carry a small chip showing how the number has moved over the last month &mdash; <code>&#9650; 4.2% &middot; 30d</code> and so on. Hover it to see the exact date and value being compared against.</p>
+            <p>On the two &ldquo;multiple of current price&rdquo; cards the colours are deliberately inverted: a <em>falling</em> multiple shows green, because it means Bitcoin is closing the gap on gold or on the debt rather than widening it.</p>
+            <div class="why"><strong>Why it matters:</strong> the explanations on this page repeatedly suggest tracking these figures month over month. Until recently the dashboard gave you no way to do that &mdash; every macro card was a single instantaneous number with no past. These chips are what make that advice actionable.</div>
+        </div>
+
+        <details>
+            <summary>Where is my history stored? Does it get uploaded anywhere?</summary>
+            <p>It stays in your browser's local storage, on your own device, and is never transmitted anywhere. There is no account, no server, and no sync. That's a deliberate choice: a server-side history would have meant collecting data about you, which would undercut the whole point of a keyless, backend-free dashboard.</p>
+            <p>The practical trade-off is that your history is per-browser and per-device. Clearing site data erases it. Use <strong>Export history</strong> to save a JSON copy, and <strong>Import</strong> to restore it or carry it to another machine.</p>
+        </details>
+
+        <details>
+            <summary>How can it show a 30-day change the first time I visit?</summary>
+            <p>On first load the dashboard reconstructs about a year of history from public archives: daily Bitcoin prices and market caps from CoinGecko (supply is derived as market cap ÷ price), gold prices via PAX Gold, and the daily debt figures from TreasuryDirect. From those it recomputes what the gold and debt multiples would have been on each past day.</p>
+            <p>Metrics with no public daily archive &mdash; fee share, Lightning capacity, active addresses &mdash; can't be reconstructed, so those accumulate from the day you first load the page. If the backfill fails (usually a rate limit), it retries on your next visit, or you can trigger it with <strong>Rebuild from APIs</strong>.</p>
+        </details>
+
         <h2>FAQ</h2>
 
         <details>
             <summary>How often does this dashboard refresh?</summary>
-            <p>Every 60 seconds automatically, plus you can hit the <strong>Refresh</strong> button anytime. The "Updated" timestamp shows the last successful pull.</p>
+            <p>Every 60 seconds automatically, plus you can hit the <strong>Refresh</strong> button anytime. The "Updated" timestamp shows the last successful pull. The 90-day price chart is an exception: it's daily data, so it's cached for an hour rather than refetched every minute.</p>
+        </details>
+
+        <details>
+            <summary>Why does it sometimes say a source was rate limited?</summary>
+            <p>CoinGecko's free tier allows a limited number of requests per minute across everyone sharing your network address. When you exceed it, the response comes back without the headers a browser needs, so the request fails. Nothing is broken &mdash; wait a minute and it recovers on the next refresh. The affected cards keep showing their last good values in the meantime.</p>
         </details>
 
         <details>
@@ -523,11 +661,13 @@
             <summary>Where does this data come from?</summary>
             <ul>
                 <li><a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> — price, market cap, volume, ATH, supply, 90-day price chart, gold price (via PAX Gold proxy)</li>
-                <li><a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a> — block height, mempool, fees, hash rate, difficulty</li>
+                <li><a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a> — block height, mempool, fees, hash rate, difficulty, miner revenue, mining pools, Lightning</li>
                 <li><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">alternative.me</a> — Fear &amp; Greed Index</li>
                 <li><a href="https://fiscaldata.treasury.gov/" target="_blank" rel="noopener">TreasuryDirect</a> — official US national debt (Debt to the Penny feed)</li>
+                <li><a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noopener">CoinMetrics</a> — active addresses and transaction counts (community tier)</li>
+                <li><a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank</a> — US broad money (M2) and listed-company market cap, annual</li>
             </ul>
-            <p>All endpoints are keyless and public. Nothing about you or your activity is sent anywhere — the dashboard is pure client-side JavaScript talking to public APIs.</p>
+            <p>All endpoints are keyless and public. Nothing about you or your activity is sent anywhere — the dashboard is pure client-side JavaScript talking to public APIs, and your saved history never leaves your browser.</p>
         </details>
 
         <div class="callout"><strong>Educational use only.</strong> Nothing on this dashboard is financial advice.</div>
