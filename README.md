@@ -40,6 +40,13 @@ Note that `localStorage` is unavailable on `file://` origins in some browsers, s
 
 The interface follows the [Observation Deck](https://observation-deck.netlify.app/) design language — a dark "mission control" theme shared across the wider project family.
 
-## A note on rate limits
+## Resilience and rate limits
 
-CoinGecko's free tier is shared per network address and is easy to exhaust. When it trips, the response comes back without CORS headers, so the browser reports an opaque network failure rather than a clean `429`. The dashboard labels these as rate limits, keeps the last good values on screen, and recovers on the next refresh. The 90-day chart is cached for an hour rather than refetched every minute to stay well clear of the limit.
+CoinGecko's free tier is shared per network address and rate-limits after very few requests. Worse, the throttled response carries no CORS headers, so a browser reports an opaque network failure rather than a clean `429`.
+
+The dashboard is built to degrade rather than break:
+
+- **Sources are independent.** Each feed renders whatever it can on its own. A CoinGecko outage no longer blanks the debt, gold, or money sections — the raw denominators still appear, and only the Bitcoin-derived comparisons wait.
+- **The price has a fallback.** If CoinGecko is unavailable, the headline price comes from mempool.space and the card says so. Circulating supply is reused from the local journal, which drifts ~0.002%/day.
+- **Status is honest.** Amber "N of 9 sources degraded" when some feeds are down but the page is still useful; red only when there's nothing to show.
+- **Fewer calls.** The 90-day chart caches for an hour and the gold quote for ten minutes, instead of both being refetched every minute.

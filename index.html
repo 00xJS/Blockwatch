@@ -714,7 +714,7 @@ const lastUpdatedEl = document.getElementById('lastUpdated');
 let priceChart = null, feeChart = null, fgChart = null;
 
 function setStatus(kind, msg) {
-    statusEl.className = 'chip ' + ({ ok: 'ok', error: 'down' }[kind] || '');
+    statusEl.className = 'chip ' + ({ ok: 'ok', warn: 'warn', error: 'down' }[kind] || '');
     statusMsg.textContent = msg;
 }
 
@@ -1042,8 +1042,43 @@ async function backfillJournal({ force = false } = {}) {
 // derive figures from them without re-hitting CoinGecko.
 let marketSnapshot = null;
 
+/* CoinGecko carries market cap, ATH and supply, so it can't be replaced
+   outright — but it rate-limits aggressively and its 429s omit CORS
+   headers, which a browser can only report as a network failure. When
+   it's unavailable, fall back to mempool.space for the headline price
+   and reuse the last known supply so the comparison cards keep working.
+   Supply moves ~450 BTC/day, so a stale figure is accurate to ~0.002%. */
+async function loadMarketFallback() {
+    const prices = await fetchJSON('https://mempool.space/api/v1/prices');
+    const price = Number(prices?.USD);
+    if (!Number.isFinite(price) || price <= 0) throw new Error('no fallback price available');
+
+    const supply = marketSnapshot?.supply
+        ?? readJournal().filter(e => Number.isFinite(e.supply)).pop()?.supply
+        ?? null;
+
+    setText('price', fmtUSD(price, 0));
+    setText('priceChange', 'via mempool.space · CoinGecko unavailable');
+
+    marketSnapshot = { ...(marketSnapshot || {}), price, supply, degraded: true };
+    if (Number.isFinite(supply)) {
+        setText('satsPerPerson', `${Math.round((supply * 1e8) / WORLD_POPULATION).toLocaleString()} sats`);
+    }
+    recordToday({ price });
+    renderDelta('priceDelta', price, 'price');
+    renderMoneyDerived();
+    renderDebtDerived();
+    renderGoldDerived();
+}
+
 async function loadMarket() {
-    const data = await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=false');
+    let data;
+    try {
+        data = await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=false');
+    } catch (err) {
+        await loadMarketFallback();
+        throw new Error(`CoinGecko unavailable (${err.message}); price via mempool.space`);
+    }
     const m = data.market_data;
     setText('price', fmtUSD(m.current_price.usd, 0));
     const ch = m.price_change_percentage_24h;
@@ -1069,11 +1104,13 @@ async function loadMarket() {
     const satsEach = (m.circulating_supply * 1e8) / WORLD_POPULATION;
     setText('satsPerPerson', `${Math.round(satsEach).toLocaleString()} sats`);
 
-    recordToday({ price: marketSnapshot.price });
+    recordToday({ price: marketSnapshot.price, supply: marketSnapshot.supply });
     renderDelta('priceDelta', marketSnapshot.price, 'price');
 
-    // World Bank data may already be in hand from an earlier refresh.
+    // Other sources may already be in hand from an earlier refresh.
     renderMoneyDerived();
+    renderDebtDerived();
+    renderGoldDerived();
 }
 
 // US national debt vs. Bitcoin supply.
@@ -1081,7 +1118,6 @@ async function loadMarket() {
 // of US public debt, exposed via the Treasury Department's open data API
 // (no key, CORS-friendly, updated each business day).
 async function loadMacroDebt() {
-    if (!marketSnapshot) throw new Error('market data not yet loaded');
     const url = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny' +
                 '?sort=-record_date&page[size]=1';
     const data = await fetchJSON(url);
@@ -1098,18 +1134,13 @@ async function loadMacroDebt() {
     setText('debtTotal', '$' + fmtCompact(totalDebt));
     setText('debtAsOf', `as of ${dateLabel}`);
 
-    const pricePerBTC = totalDebt / marketSnapshot.supply;
-    const multCurrent = pricePerBTC / marketSnapshot.price;
-
-    setText('debtPerBtc',      '$' + fmtCompact(pricePerBTC));
-    setText('debtMultCurrent', `${multCurrent.toFixed(1)}× current`);
-
-    // Abstract trillions made legible.
+    // Abstract trillions made legible. Needs no Bitcoin data, so it
+    // renders even when the market source is unavailable.
     setText('debtPerHousehold', fmtUSD(totalDebt / US_HOUSEHOLDS, 0));
     setText('debtPerPerson',    fmtUSD(totalDebt / US_POPULATION, 0));
 
-    recordToday({ debtMult: multCurrent });
-    renderDelta('debtMultDelta', multCurrent, 'debtMult', { invert: true });
+    lastDebtTotal = totalDebt;
+    renderDebtDerived();
 
     // $1T Pace — second TreasuryDirect call for the debt total ~1 year
     // ago, then extrapolate the daily growth rate to "days per trillion."
@@ -1153,36 +1184,38 @@ async function loadMacroDebt() {
 // Source: CoinGecko `pax-gold` (PAXG) — a 1:1 physically-backed gold
 // token that tracks spot gold within a few basis points. Standard
 // keyless way to pull a gold price client-side.
-async function loadMacroGold() {
-    if (!marketSnapshot) throw new Error('market data not yet loaded');
+/* Gold moves slowly enough that a per-minute quote is wasted budget,
+   and CoinGecko's free tier rate-limits after very few requests. */
+const GOLD_TTL_MS = 10 * 60 * 1000;
+let goldCache = null;
 
-    const data = await fetchJSON(
-        'https://api.coingecko.com/api/v3/simple/price' +
-        '?ids=pax-gold&vs_currencies=usd&include_24hr_change=true'
-    );
-    const goldPrice  = data?.['pax-gold']?.usd;
-    const goldChange = data?.['pax-gold']?.usd_24h_change;
-    if (!Number.isFinite(goldPrice) || goldPrice <= 0) {
-        throw new Error('CoinGecko: bad gold price');
+async function loadMacroGold() {
+    const fresh = goldCache && (Date.now() - goldCache.ts) < GOLD_TTL_MS;
+    if (!fresh) {
+        const data = await fetchJSON(
+            'https://api.coingecko.com/api/v3/simple/price' +
+            '?ids=pax-gold&vs_currencies=usd&include_24hr_change=true'
+        );
+        const price = data?.['pax-gold']?.usd;
+        if (!Number.isFinite(price) || price <= 0) {
+            throw new Error('CoinGecko: bad gold price');
+        }
+        goldCache = { ts: Date.now(), price, change: data?.['pax-gold']?.usd_24h_change };
     }
 
-    const goldMcap         = goldPrice * TOTAL_GOLD_OZ;
-    const parity           = goldMcap / marketSnapshot.supply;
-    const goldMultCurrent  = parity / marketSnapshot.price;
+    const { price: goldPrice, change: goldChange } = goldCache;
 
-    setText('goldMcap',         '$' + fmtCompact(goldMcap));
-    setText('btcGoldParity',    '$' + fmtCompact(parity));
-    setText('goldMultCurrent', `${goldMultCurrent.toFixed(1)}× current`);
-
-    recordToday({ goldMult: goldMultCurrent });
-    renderDelta('goldMultDelta', goldMultCurrent, 'goldMult', { invert: true });
-    setText('goldPrice',        fmtUSD(goldPrice, 0));
+    // Gold's own numbers need no Bitcoin data.
+    setText('goldPrice', fmtUSD(goldPrice, 0));
+    setText('goldMcap',  '$' + fmtCompact(goldPrice * TOTAL_GOLD_OZ));
     if (Number.isFinite(goldChange)) {
         setText('goldChange', `${fmtPct(goldChange)} 24h · per troy oz`,
                 goldChange >= 0 ? 'up' : 'down');
     } else {
         setText('goldChange', 'per troy oz');
     }
+
+    renderGoldDerived();
 }
 
 /* The 90-day chart is daily-granularity data, so refetching it on every
@@ -1223,6 +1256,35 @@ function seriesFor(rows, id) {
 // Most recent annual figure at or before a given year.
 function valueForYear(series, year) {
     return series?.find(p => p.year <= year)?.value ?? series?.[series.length - 1]?.value ?? null;
+}
+
+/* Raw denominators render on their own; only the BTC comparisons need
+   price and supply. Kept apart so one failing source degrades a few
+   cells instead of blanking whole sections. */
+let lastDebtTotal = null;
+
+function renderDebtDerived() {
+    if (!Number.isFinite(lastDebtTotal) || !marketSnapshot) return;
+    const { price, supply } = marketSnapshot;
+    if (!(price > 0) || !(supply > 0)) return;
+    const pricePerBTC = lastDebtTotal / supply;
+    const multCurrent = pricePerBTC / price;
+    setText('debtPerBtc',      '$' + fmtCompact(pricePerBTC));
+    setText('debtMultCurrent', `${multCurrent.toFixed(1)}× current`);
+    recordToday({ debtMult: multCurrent });
+    renderDelta('debtMultDelta', multCurrent, 'debtMult', { invert: true });
+}
+
+function renderGoldDerived() {
+    if (!goldCache || !marketSnapshot) return;
+    const { price, supply } = marketSnapshot;
+    if (!(price > 0) || !(supply > 0)) return;
+    const parity = (goldCache.price * TOTAL_GOLD_OZ) / supply;
+    const mult = parity / price;
+    setText('btcGoldParity',   '$' + fmtCompact(parity));
+    setText('goldMultCurrent', `${mult.toFixed(1)}× current`);
+    recordToday({ goldMult: mult });
+    renderDelta('goldMultDelta', mult, 'goldMult', { invert: true });
 }
 
 /* The parity, multiple and share figures need BTC's price and supply;
@@ -1597,7 +1659,9 @@ async function refresh() {
     // Kept independent so a CoinGecko rate-limit can't take out the
     // mempool.space sections, and vice versa.
     const results = await Promise.allSettled([
-        loadMarket().then(() => Promise.all([loadMacroDebt(), loadMacroGold()])),
+        loadMarket(),
+        loadMacroDebt(),
+        loadMacroGold(),
         loadMacroMoney(),
         loadPriceHistory(),
         loadNetwork().then(loadFeeHistogram),
@@ -1608,13 +1672,18 @@ async function refresh() {
     const failed = results.filter(r => r.status === 'rejected');
     const updated = new Date().toLocaleTimeString();
     lastUpdatedEl.textContent = `Updated ${updated}`;
+    // A partial outage still leaves most of the dashboard live and
+    // accurate, so it reads as degraded rather than failed. Red is
+    // reserved for having nothing to show.
+    failed.forEach(f => console.warn('Blockwatch source error:', f.reason));
+    const havePrice = Number.isFinite(marketSnapshot?.price);
     if (failed.length === 0) {
         setStatus('ok', 'Live · all sources reporting');
-    } else if (failed.length === results.length) {
-        setStatus('error', `All sources failed: ${failed[0].reason?.message || 'unknown'}`);
+    } else if (failed.length === results.length || !havePrice) {
+        setStatus('error', `Sources unavailable: ${failed[0]?.reason?.message || 'unknown'}`);
     } else {
-        setStatus('error', `${failed.length} of ${results.length} sources failed`);
-        failed.forEach(f => console.warn('OnChain source error:', f.reason));
+        const n = failed.length;
+        setStatus('warn', `Live · ${n} of ${results.length} source${n > 1 ? 's' : ''} degraded`);
     }
     refreshBtn.disabled = false;
     updateJournalStatus();

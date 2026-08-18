@@ -628,8 +628,15 @@
         </details>
 
         <details>
-            <summary>Why does it sometimes say a source was rate limited?</summary>
-            <p>CoinGecko's free tier allows a limited number of requests per minute across everyone sharing your network address. When you exceed it, the response comes back without the headers a browser needs, so the request fails. Nothing is broken &mdash; wait a minute and it recovers on the next refresh. The affected cards keep showing their last good values in the meantime.</p>
+            <summary>What does &ldquo;N of 9 sources degraded&rdquo; mean?</summary>
+            <p>The dashboard pulls from nine independent feeds. When one is briefly unavailable, the rest carry on, so the status chip turns amber and says how many are affected rather than declaring the whole page down. Red is reserved for the case where there's genuinely nothing to show.</p>
+            <p>In practice this is almost always CoinGecko. Its free tier allows only a couple of requests before rate-limiting everyone sharing your network address, and the throttled response comes back without the headers a browser needs &mdash; so the browser reports a network failure rather than a clean &ldquo;too many requests&rdquo;. It recovers on its own within a minute or two.</p>
+        </details>
+
+        <details>
+            <summary>Why does the price sometimes say &ldquo;via mempool.space&rdquo;?</summary>
+            <p>That's the fallback. If CoinGecko is unavailable, the price is fetched from mempool.space instead so the headline number is never blank, and the card says where it came from.</p>
+            <p>CoinGecko can't be dropped entirely &mdash; it's the source for market cap, all-time high and circulating supply, which mempool.space doesn't publish. During a fallback the dashboard reuses the last circulating-supply figure it recorded, which drifts by about 450 BTC a day, or roughly 0.002%. That's accurate enough for the comparison cards to stay meaningful.</p>
         </details>
 
         <details>
