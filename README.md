@@ -47,6 +47,6 @@ CoinGecko's free tier is shared per network address and rate-limits after very f
 The dashboard is built to degrade rather than break:
 
 - **Sources are independent.** Each feed renders whatever it can on its own. A CoinGecko outage no longer blanks the debt, gold, or money sections — the raw denominators still appear, and only the Bitcoin-derived comparisons wait.
-- **The price has a fallback.** If CoinGecko is unavailable, the headline price comes from mempool.space and the card says so. Circulating supply is reused from the local journal, which drifts ~0.002%/day.
+- **The price has a fallback.** If CoinGecko is unavailable, the headline price comes from mempool.space and the card says so. Circulating supply is computed from the block height — it's just the sum of every block subsidy paid so far, accurate to ~0.01% — so the parity and multiple cards keep working even on a first visit with nothing cached.
 - **Status is honest.** Amber "N of 9 sources degraded" when some feeds are down but the page is still useful; red only when there's nothing to show.
 - **Fewer calls.** The 90-day chart caches for an hour and the gold quote for ten minutes, instead of both being refetched every minute.

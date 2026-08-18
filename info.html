@@ -636,7 +636,8 @@
         <details>
             <summary>Why does the price sometimes say &ldquo;via mempool.space&rdquo;?</summary>
             <p>That's the fallback. If CoinGecko is unavailable, the price is fetched from mempool.space instead so the headline number is never blank, and the card says where it came from.</p>
-            <p>CoinGecko can't be dropped entirely &mdash; it's the source for market cap, all-time high and circulating supply, which mempool.space doesn't publish. During a fallback the dashboard reuses the last circulating-supply figure it recorded, which drifts by about 450 BTC a day, or roughly 0.002%. That's accurate enough for the comparison cards to stay meaningful.</p>
+            <p>CoinGecko can't be dropped entirely &mdash; it's the source for market cap and the all-time high, which mempool.space doesn't publish. Circulating supply, though, doesn't need any of them: it's the sum of every block subsidy paid so far, so it can be computed exactly from the block height. During a fallback the dashboard does just that, which lands within about 0.01% of the reported figure. The gap is coinbase rewards that miners under-claimed or never claimed at all.</p>
+            <p>The upshot is that a CoinGecko outage costs you the gold section, the 90-day chart, market cap and the ATH. Everything else &mdash; including all the parity and multiple cards &mdash; keeps working.</p>
         </details>
 
         <details>

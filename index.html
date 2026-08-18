@@ -1055,6 +1055,7 @@ async function loadMarketFallback() {
 
     const supply = marketSnapshot?.supply
         ?? readJournal().filter(e => Number.isFinite(e.supply)).pop()?.supply
+        ?? issuedSupply(lastTipHeight)
         ?? null;
 
     setText('price', fmtUSD(price, 0));
@@ -1429,6 +1430,25 @@ async function loadNetwork() {
     return mempool;
 }
 
+/* Circulating supply is deterministic: it's the sum of every block
+   subsidy paid so far. Accurate to ~0.01% against the reported figure
+   (the gap is coinbase rewards miners under-claimed or never claimed).
+   This makes the CoinGecko fallback self-sufficient, since block height
+   comes from mempool.space. */
+let lastTipHeight = null;
+
+function issuedSupply(height) {
+    if (!Number.isFinite(height) || height < 0) return null;
+    let total = 0, subsidy = 50, remaining = height + 1;
+    while (remaining > 0 && subsidy > 0) {
+        const n = Math.min(remaining, HALVING_INTERVAL);
+        total += n * subsidy;
+        remaining -= n;
+        subsidy /= 2;
+    }
+    return total;
+}
+
 /* Issuance schedule — derived entirely from the block height we already
    fetch. No request, no API, just the consensus rules. */
 function renderHalving(tip) {
@@ -1445,6 +1465,20 @@ function renderHalving(tip) {
     setText('halvingBlocks', `${blocksLeft.toLocaleString()} blocks · ~${eta}`);
     setText('issuance', `${(subsidy * BLOCKS_PER_DAY).toFixed(1)} BTC/day`);
     setText('issuanceSub', `${subsidy} → ${subsidy / 2} BTC per block`);
+
+    lastTipHeight = tip;
+    // If the market source is down and we had no supply to work from,
+    // the chain itself can supply it.
+    if (marketSnapshot?.degraded && !Number.isFinite(marketSnapshot.supply)) {
+        const derived = issuedSupply(tip);
+        if (Number.isFinite(derived)) {
+            marketSnapshot.supply = derived;
+            setText('satsPerPerson', `${Math.round((derived * 1e8) / WORLD_POPULATION).toLocaleString()} sats`);
+            renderMoneyDerived();
+            renderDebtDerived();
+            renderGoldDerived();
+        }
+    }
 }
 
 /* Bitcoin's actual security budget.
