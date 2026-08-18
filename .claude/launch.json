@@ -1,0 +1,16 @@
+{
+  "_comment": "Local preview for Claude Code. python3 -m http.server can't be used here because the sandboxed process is denied os.getcwd(), which http.server calls per request; the directory is therefore pinned explicitly. Override with the BLOCKWATCH_ROOT env var on another machine.",
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "blockwatch",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-I",
+        "-c",
+        "import os, functools; from http.server import HTTPServer, SimpleHTTPRequestHandler; d = os.environ.get('BLOCKWATCH_ROOT') or r'/Users/joseph/Desktop/github/Project Blockwatch'; h = functools.partial(SimpleHTTPRequestHandler, directory=d); HTTPServer(('127.0.0.1', 8765), h).serve_forever()"
+      ],
+      "port": 8765
+    }
+  ]
+}
