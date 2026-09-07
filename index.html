@@ -55,9 +55,17 @@
             --radius-card: 12px;
             --radius-control: 8px;
             --radius-pill: 999px;
+
+            /* layout */
+            --max-w: 1180px;
+            --nav-h: 58px;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
+
+        @media (prefers-reduced-motion: no-preference) {
+            html { scroll-behavior: smooth; }
+        }
 
         body {
             margin: 0;
@@ -83,7 +91,7 @@
         ::selection { background: var(--accent-deep); color: #fff; }
         a { color: var(--accent); }
         a:hover { color: var(--accent-deep); }
-        a:focus-visible, button:focus-visible {
+        a:focus-visible, button:focus-visible, summary:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 3px;
             border-radius: 4px;
@@ -93,69 +101,104 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.35; }
         }
+        @keyframes shimmer {
+            from { background-position: 200% 0; }
+            to   { background-position: -200% 0; }
+        }
+        @keyframes val-flash {
+            0%   { text-shadow: 0 0 14px rgba(255, 154, 68, 0.95); }
+            100% { text-shadow: none; }
+        }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
 
-        .container {
-            max-width: 1100px;
+        /* ===== Top bar ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(10, 13, 28, 0.78);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            backdrop-filter: blur(14px) saturate(140%);
+            border-bottom: 1px solid var(--border);
+        }
+        .topbar-inner {
+            max-width: var(--max-w);
             margin: auto;
-            padding: 28px 20px;
+            padding: 0 20px;
+            min-height: var(--nav-h);
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
 
-        .kicker {
-            display: block;
-            text-align: center;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: none;
+        }
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 18px;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--accent-deep), var(--magenta));
+            box-shadow: 0 6px 18px rgba(232, 121, 43, 0.32);
+            text-decoration: none;
+        }
+        .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+        .brand-name {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -0.2px;
+        }
+        .brand-name:hover { color: var(--text); }
+        .brand-kicker {
             font-family: var(--font-mono);
-            font-size: 10px;
+            font-size: 9px;
             letter-spacing: 0.14em;
             text-transform: uppercase;
             color: var(--faint);
             text-decoration: none;
-            margin-bottom: 10px;
         }
-        .kicker:hover { color: var(--accent); }
+        .brand-kicker:hover { color: var(--accent); }
 
-        h1 {
-            color: var(--text);
-            text-align: center;
-            margin: 0 0 6px;
-            font-size: 2rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
+        .nav {
+            display: flex;
+            gap: 2px;
+            margin-left: 6px;
         }
+        .nav a {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: var(--radius-pill);
+            transition: color 0.2s ease, background 0.2s ease;
+            white-space: nowrap;
+        }
+        .nav a:hover { color: var(--text); background: var(--bg-raised); }
+        .nav a.active { color: var(--accent); background: var(--tag-bg); }
 
-        h1 .btc { color: var(--btc); }
-
-        .top-bar {
+        .topbar-right {
+            margin-left: auto;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 6px;
-        }
-        .top-bar .spacer { flex: 1; }
-        .spacer-right { text-align: right; }
-
-        h2 {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            margin: 28px 0 12px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        p.subtitle {
-            text-align: center;
-            color: var(--muted);
-            max-width: 760px;
-            margin: 0 auto 14px;
-            font-size: 14px;
+            gap: 8px;
+            flex: none;
         }
 
         /* status / data chips */
@@ -181,17 +224,227 @@
         .chip.warn .dot { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
         .chip.down      { color: var(--down); background: var(--down-bg); }
         .chip.down .dot { background: var(--down); box-shadow: 0 0 8px var(--down); }
+        .chip.mini      { padding: 4px 10px; font-size: 10px; }
 
         a.chip { text-decoration: none; transition: border-color 0.2s ease, color 0.2s ease; }
         a.chip:hover { border-color: var(--border-hover); color: var(--accent); }
 
-        .status-row {
-            display: flex;
-            justify-content: center;
-            margin: 12px 0 22px;
-            min-height: 32px;
+        .ticker { gap: 6px; text-transform: none; letter-spacing: 0.02em; font-size: 12px; }
+        .ticker .btc-glyph { color: var(--btc); font-weight: 700; }
+        .ticker #tickerPrice { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+        .ticker-change { font-variant-numeric: tabular-nums; }
+        .ticker-change.up   { color: var(--live); }
+        .ticker-change.down { color: var(--down); }
+        .ticker-change:empty { display: none; }
+
+        button.refresh-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-sans);
+            background: var(--accent);
+            color: var(--btn-ink);
+            border: 1px solid transparent;
+            padding: 6px 12px 6px 9px;
+            border-radius: var(--radius-pill);
+            font-size: 12.5px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
-        .status-row .chip { white-space: normal; text-align: center; }
+        button.refresh-btn:hover    { background: var(--accent-deep); transform: translateY(-1px); }
+        button.refresh-btn:disabled {
+            background: var(--bg-raised);
+            color: var(--faint);
+            border-color: var(--border);
+            cursor: progress;
+            transform: none;
+        }
+        .ring { width: 18px; height: 18px; transform: rotate(-90deg); flex: none; }
+        .ring-track { fill: none; stroke: rgba(10, 13, 28, 0.25); stroke-width: 2.5; }
+        .ring-fill  { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round;
+                      stroke-dasharray: 50.27; stroke-dashoffset: 50.27; transition: stroke-dashoffset 0.9s linear; }
+        button.refresh-btn:disabled .ring-track { stroke: var(--border); }
+        button.refresh-btn:disabled .ring-fill  { animation: deck-pulse 1s ease-in-out infinite; }
+
+        /* ===== Page ===== */
+        .container {
+            max-width: var(--max-w);
+            margin: auto;
+            padding: 0 20px 40px;
+        }
+
+        /* ===== Hero ===== */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 14px;
+            margin: 22px 0 0;
+        }
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            padding: 20px 22px 16px;
+        }
+        .hero-card::before {
+            content: "";
+            position: absolute;
+            inset: -40% auto auto -20%;
+            width: 60%;
+            height: 120%;
+            pointer-events: none;
+            background: radial-gradient(closest-side, rgba(255, 154, 68, 0.14), transparent 70%);
+        }
+        .hero-card > * { position: relative; }
+        .hero-price {
+            font-size: clamp(38px, 5.4vw, 56px);
+            font-weight: 750;
+            letter-spacing: -1.5px;
+            line-height: 1.05;
+            margin-top: 4px;
+        }
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border);
+            background: var(--bg-raised);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            font-variant-numeric: tabular-nums;
+        }
+        .pill.up   { color: var(--live); background: var(--live-bg); border-color: rgba(61, 220, 132, 0.25); }
+        .pill.down { color: var(--down); background: var(--down-bg); border-color: rgba(255, 107, 107, 0.28); }
+        .hero-spark { margin-top: 14px; height: 64px; }
+        .hero-spark canvas { width: 100% !important; height: 64px !important; }
+        .hero-spark-caption {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--faint);
+        }
+        .hero-spark-caption .up   { color: var(--live); }
+        .hero-spark-caption .down { color: var(--down); }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        a.kpi {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 14px 16px;
+        }
+        a.kpi:hover { color: inherit; }
+        .kpi .val { font-size: 22px; }
+
+        .tagline {
+            color: var(--faint);
+            font-size: 13px;
+            margin: 14px 0 0;
+            text-align: center;
+        }
+
+        /* ===== Sections ===== */
+        section.block {
+            margin-top: 34px;
+            scroll-margin-top: calc(var(--nav-h) + 16px);
+        }
+        .section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-head h2 {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin: 0;
+        }
+        .section-head h2::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: var(--accent);
+            margin-right: 10px;
+            vertical-align: 1px;
+            box-shadow: 0 0 10px rgba(255, 154, 68, 0.55);
+        }
+        .section-head .desc {
+            font-size: 12.5px;
+            color: var(--faint);
+            margin: 4px 0 0;
+            max-width: 720px;
+        }
+        .section-head .tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: none;
+        }
+        h3.subhead {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 20px 0 10px;
+        }
+        .grid + h3.subhead { margin-top: 22px; }
+
+        /* segmented control — range pickers */
+        .seg {
+            display: inline-flex;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            background: var(--bg-raised);
+        }
+        .seg button {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: transparent;
+            border: 0;
+            padding: 4px 11px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .seg button:hover { color: var(--text); }
+        .seg button[aria-pressed="true"] { background: var(--accent); color: var(--btn-ink); font-weight: 650; }
 
         .grid {
             display: grid;
@@ -204,10 +457,13 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-card);
             box-shadow: var(--shadow);
-            padding: 14px;
+            padding: 14px 16px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
         }
+        .card:hover { border-color: rgba(255, 154, 68, 0.28); }
+        a.card:hover { transform: translateY(-2px); border-color: var(--border-hover); }
 
-        .card .lbl {
+        .card .lbl, .lbl {
             font-family: var(--font-mono);
             font-size: 10px;
             color: var(--faint);
@@ -216,25 +472,48 @@
             margin-bottom: 6px;
         }
 
-        .card .val {
+        .card .val, .val {
             font-size: 20px;
             font-weight: 650;
             color: var(--text);
             font-variant-numeric: tabular-nums;
+            min-height: 1.3em;
         }
-        .card .val.up   { color: var(--live); }
-        .card .val.down { color: var(--down); }
-        .card .val.warn { color: var(--warn); }
+        .val.up   { color: var(--live); }
+        .val.down { color: var(--down); }
+        .val.warn { color: var(--warn); }
+        .val.flash, .hero-price.flash { animation: val-flash 1.1s ease-out; }
 
-        .card .sub {
+        .card .sub, .sub {
             font-size: 12px;
             color: var(--muted);
             margin-top: 4px;
             font-variant-numeric: tabular-nums;
         }
+        .sub.up   { color: var(--live); }
+        .sub.down { color: var(--down); }
+
+        /* Loading skeletons — shimmer until the first value lands */
+        .skeleton {
+            position: relative;
+            color: transparent !important;
+        }
+        .skeleton::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 58%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.05) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s linear infinite;
+        }
+        .hero-price.skeleton::after { width: 45%; }
 
         /* Journal delta — "vs. 30 days ago" chip, hidden until history exists */
-        .card .delta {
+        .delta {
             display: inline-flex;
             align-items: center;
             gap: 5px;
@@ -251,23 +530,97 @@
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
         }
-        .card .delta.up   { color: var(--live); background: var(--live-bg); border-color: rgba(61, 220, 132, 0.25); }
-        .card .delta.down { color: var(--down); background: var(--down-bg); border-color: rgba(255, 107, 107, 0.28); }
-        .card .delta[hidden] { display: none; }
+        .hero-meta .delta { margin-top: 0; }
+        .delta.up   { color: var(--live); background: var(--live-bg); border-color: rgba(61, 220, 132, 0.25); }
+        .delta.down { color: var(--down); background: var(--down-bg); border-color: rgba(255, 107, 107, 0.28); }
+        .delta[hidden] { display: none; }
+
+        /* Meters — progress toward a known endpoint (halving, epoch, 21M) */
+        .meter {
+            height: 6px;
+            margin-top: 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 154, 68, 0.14);
+            overflow: hidden;
+        }
+        .meter > i {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: var(--radius-pill);
+            background: var(--accent);
+            transition: width 0.7s ease;
+        }
+        .meter-cap {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 5px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--faint);
+            font-variant-numeric: tabular-nums;
+        }
 
         .span-2 { grid-column: span 2; }
         .span-4 { grid-column: span 4; }
 
+        /* ===== Charts ===== */
+        .chart-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .chart-head .lbl { margin-bottom: 0; }
+        .legend { display: flex; gap: 14px; }
+        .lg {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .lg-line { display: inline-block; width: 14px; height: 2px; border-radius: 2px; }
+        .range-delta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+        .range-delta.up   { color: var(--live); }
+        .range-delta.down { color: var(--down); }
+
+        .chart-wrap { position: relative; width: 100%; margin-top: 4px; }
+        .chart-wrap canvas { width: 100% !important; height: 260px !important; }
+        .chart-tall canvas  { height: 300px !important; }
+        .chart-short canvas { height: 200px !important; }
+
+        /* ===== Sentiment ===== */
+        .sentiment-row {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 14px;
+        }
         .gauge {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            text-align: center;
         }
+        .gauge .lbl { align-self: stretch; text-align: left; }
+        .gauge-svg { width: 220px; height: 121px; margin-top: 6px; }
 
-        .gauge-svg { width: 160px; height: 88px; }
-
-        /* SVG gauge parts — themed via tokens so both schemes work */
+        /* SVG gauge parts — themed via tokens */
         .fg-track  { stroke: var(--border); }
         .fg-needle { stroke: var(--text); }
         .fg-hub    { fill: var(--text); }
@@ -275,74 +628,89 @@
         .fg-stop-accent { stop-color: var(--accent); }
         .fg-stop-warn   { stop-color: var(--warn); }
         .fg-stop-live   { stop-color: var(--live); }
+        .fg-tick { stroke: var(--faint); stroke-width: 1.5; }
+        .fg-tick-lbl { fill: var(--faint); font-family: var(--font-mono); font-size: 7px; }
 
         .gauge-label {
-            font-size: 1.35rem;
-            font-weight: 650;
+            font-size: 2.4rem;
+            font-weight: 750;
+            letter-spacing: -1px;
+            line-height: 1;
             color: var(--text);
-            margin-top: 4px;
-            font-variant-numeric: tabular-nums;
+            margin-top: 6px;
         }
-
         .gauge-classification {
             font-family: var(--font-mono);
-            font-size: 10px;
+            font-size: 11px;
             color: var(--muted);
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.1em;
+            margin-top: 6px;
         }
-
-        .chart-wrap {
-            position: relative;
-            width: 100%;
-            margin-top: 4px;
-        }
-        canvas { width: 100% !important; height: 280px !important; }
-
-        .chart-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 28px;
-            padding: 14px 0 0;
-            border-top: 1px solid var(--border);
-            color: var(--faint);
-            font-size: 13px;
-        }
-        .footer a { color: var(--accent); text-decoration: none; }
-        .footer a:hover { color: var(--accent-deep); }
-
-        .refresh-row {
+        .gauge .sub { margin-top: 8px; }
+        .gauge-bands {
             display: flex;
-            justify-content: center;
-            gap: 12px;
-            align-items: center;
-            margin: 18px 0 4px;
-        }
-
-        button.refresh {
-            font-family: var(--font-sans);
-            background: var(--accent);
-            color: var(--btn-ink);
-            border: 1px solid transparent;
-            padding: 8px 15px;
-            border-radius: var(--radius-control);
-            font-size: 13.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s ease, transform 0.2s ease;
-        }
-        button.refresh:hover    { background: var(--accent-deep); transform: translateY(-1px); }
-        button.refresh:disabled {
-            background: var(--bg-raised);
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             color: var(--faint);
-            border-color: var(--border);
-            cursor: not-allowed;
-            transform: none;
+        }
+        .gauge-bands span { display: inline-flex; align-items: center; gap: 4px; }
+        .gauge-bands i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .stat { display: flex; flex-direction: column; min-width: 0; }
+        .stat .lbl { margin-bottom: 2px; }
+        .stat-val { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+        .stat-val.up   { color: var(--live); }
+        .stat-val.down { color: var(--down); }
+        .stat-sub { font-size: 11px; color: var(--faint); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* ===== Journal panel ===== */
+        details.journal {
+            margin-top: 34px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow);
+        }
+        details.journal summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 16px;
+        }
+        details.journal summary::-webkit-details-marker { display: none; }
+        details.journal summary .lbl { margin: 0; color: var(--muted); }
+        details.journal summary .lbl::before { content: "▸ "; color: var(--faint); }
+        details.journal[open] summary .lbl::before { content: "▾ "; }
+        details.journal summary .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+        .journal-body {
+            padding: 4px 16px 16px;
+            border-top: 1px solid var(--border);
+        }
+        .journal-body p { color: var(--muted); font-size: 13px; margin: 12px 0; max-width: 780px; }
+        .journal-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
         }
 
         button.ghost {
@@ -360,325 +728,531 @@
         button.ghost:hover    { border-color: var(--border-hover); color: var(--accent); }
         button.ghost:disabled { opacity: 0.5; cursor: not-allowed; border-color: var(--border); color: var(--faint); }
 
-        .journal-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            margin: 12px 0 0;
-        }
-
         .last-updated { font-variant-numeric: tabular-nums; }
 
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            padding: 14px 0 0;
+            border-top: 1px solid var(--border);
+            color: var(--faint);
+            font-size: 13px;
+        }
+        .footer a { color: var(--accent); text-decoration: none; }
+        .footer a:hover { color: var(--accent-deep); }
+        .footer .kbd {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 1px 5px;
+            border: 1px solid var(--border);
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            color: var(--muted);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1000px) {
+            .topbar-inner { flex-wrap: wrap; padding: 8px 16px; gap: 8px 12px; }
+            .nav { order: 3; width: 100%; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none; }
+            .nav::-webkit-scrollbar { display: none; }
+            .refresh-txt { display: none; }
+            button.refresh-btn { padding: 7px 9px; }
+            .hero { grid-template-columns: 1fr; }
+            .sentiment-row { grid-template-columns: 1fr; }
+            .gauge { padding-bottom: 18px; }
+        }
         @media (max-width: 800px) {
             .grid       { grid-template-columns: repeat(2, 1fr); }
             .span-2     { grid-column: span 2; }
             .span-4     { grid-column: span 2; }
-            .chart-row  { grid-template-columns: 1fr; }
+            .section-head { flex-direction: column; align-items: flex-start; }
+            .stat-row { grid-template-columns: repeat(2, 1fr); }
+            .status .status-txt { display: none; }
+            .status { padding: 6px 8px; }
+            .ticker-change { display: none; }
+        }
+        @media (max-width: 600px) {
+            /* The price sits in the hero directly below, and every section
+               has its own About link — drop both from the bar so it stays
+               two rows tall on a phone. */
+            .ticker, .about-chip { display: none; }
         }
         @media (max-width: 480px) {
-            .container { padding: 20px 14px; }
+            .container { padding: 0 14px 32px; }
+            .topbar-inner { padding: 8px 14px; }
+            .nav { margin: 0 -14px; padding: 2px 14px 4px; }
             .grid      { grid-template-columns: 1fr; }
             .span-2, .span-4 { grid-column: auto; }
-            canvas     { height: 220px !important; }
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .chart-wrap canvas, .chart-tall canvas { height: 220px !important; }
+            .chart-short canvas { height: 180px !important; }
+            .brand-kicker { display: none; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <a class="kicker" href="https://observation-deck.netlify.app/">Observation Deck / Blockwatch</a>
-        <div class="top-bar">
-            <span class="spacer"></span>
-            <h1><span class="btc">&#8383;</span>lockwatch</h1>
-            <span class="spacer spacer-right">
-                <a class="chip help-link" href="info.html">? About metrics</a>
-            </span>
-        </div>
-        <p class="subtitle">A live, single-page snapshot of the Bitcoin network — pulling real-time market data (price, market cap, volume, ATH), on-chain network health (block height, mempool, fees, hash rate, difficulty), and the Crypto Fear &amp; Greed sentiment index from public, keyless data sources. Auto-refreshes every 60 seconds, so the numbers you see are never more than a minute stale.</p>
-
-        <div class="status-row"><div id="status" class="chip"><span class="dot"></span><span id="statusMsg">Loading…</span></div></div>
-
-        <h2>Market</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="lbl">Price (USD)</div>
-                <div id="price" class="val">&mdash;</div>
-                <div id="priceChange" class="sub">&mdash;</div>
-                <div id="priceDelta" class="delta" hidden></div>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <a class="brand-mark" href="#top" aria-label="Blockwatch — back to top">&#8383;</a>
+                <span class="brand-text">
+                    <a class="brand-name" href="#top">Blockwatch</a>
+                    <a class="brand-kicker" href="https://observation-deck.netlify.app/">Observation Deck</a>
+                </span>
             </div>
-            <div class="card">
-                <div class="lbl">Market Cap</div>
-                <div id="mcap" class="val">&mdash;</div>
-                <div id="mcapRank" class="sub">&mdash;</div>
-            </div>
-            <div class="card">
-                <div class="lbl">24h Volume</div>
-                <div id="vol24" class="val">&mdash;</div>
-                <div class="sub">USD</div>
-            </div>
-            <div class="card">
-                <div class="lbl">All-Time High</div>
-                <div id="ath" class="val">&mdash;</div>
-                <div id="athDelta" class="sub">&mdash;</div>
+            <nav class="nav" aria-label="Sections">
+                <a href="#market">Market</a>
+                <a href="#macro">Macro</a>
+                <a href="#network">Network</a>
+                <a href="#security">Security</a>
+                <a href="#onchain">On-chain</a>
+                <a href="#sentiment">Sentiment</a>
+                <a href="#history">History</a>
+            </nav>
+            <div class="topbar-right">
+                <span class="chip ticker" title="BTC/USD spot price"><span class="btc-glyph">&#8383;</span><span id="tickerPrice">&mdash;</span><span id="tickerChange" class="ticker-change"></span></span>
+                <span id="status" class="chip status"><span class="dot"></span><span id="statusMsg" class="status-txt">Loading&hellip;</span></span>
+                <button id="refreshBtn" class="refresh-btn" type="button" title="Refresh now (R)" aria-label="Refresh now">
+                    <svg class="ring" viewBox="0 0 20 20" aria-hidden="true">
+                        <circle class="ring-track" cx="10" cy="10" r="8"/>
+                        <circle id="ringFill" class="ring-fill" cx="10" cy="10" r="8"/>
+                    </svg>
+                    <span class="refresh-txt">Refresh</span>
+                </button>
+                <a class="chip about-chip" href="info.html" title="Plain-English explanation of every metric">? About</a>
             </div>
         </div>
+    </header>
 
-        <h2>Bitcoin vs. Gold</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="lbl">Gold Price</div>
-                <div id="goldPrice" class="val">&mdash;</div>
-                <div id="goldChange" class="sub">per troy oz</div>
+    <div class="container" id="top">
+        <section class="hero" aria-label="At a glance">
+            <div class="card hero-card">
+                <div class="lbl">Bitcoin &middot; BTC/USD</div>
+                <div id="heroPrice" class="hero-price skeleton">&nbsp;</div>
+                <div class="hero-meta">
+                    <span id="heroChange" class="pill">24h &mdash;</span>
+                    <span id="priceDelta" class="delta" hidden></span>
+                    <span id="heroAth">&mdash;</span>
+                </div>
+                <div class="hero-spark"><canvas id="sparkChart" aria-label="30-day price sparkline" role="img"></canvas></div>
+                <div class="hero-spark-caption"><span>Last 30 days</span><span id="sparkRange">&mdash;</span></div>
             </div>
-            <div class="card">
-                <div class="lbl">Gold Market Cap</div>
-                <div id="goldMcap" class="val">&mdash;</div>
-                <div class="sub">~6.835B oz above ground</div>
+            <div class="kpi-grid">
+                <a class="card kpi" href="#network">
+                    <div class="lbl">Block height</div>
+                    <div id="kpiHeight" class="val skeleton"></div>
+                    <div id="kpiHeightSub" class="sub">&mdash;</div>
+                </a>
+                <a class="card kpi" href="#network">
+                    <div class="lbl">Next-block fee</div>
+                    <div id="kpiFee" class="val skeleton"></div>
+                    <div id="kpiFeeSub" class="sub">&mdash;</div>
+                </a>
+                <a class="card kpi" href="#sentiment">
+                    <div class="lbl">Fear &amp; Greed</div>
+                    <div id="kpiFg" class="val skeleton"></div>
+                    <div id="kpiFgSub" class="sub">&mdash;</div>
+                </a>
+                <a class="card kpi" href="#security">
+                    <div class="lbl">Next halving</div>
+                    <div id="kpiHalving" class="val skeleton"></div>
+                    <div id="kpiHalvingSub" class="sub">&mdash;</div>
+                </a>
             </div>
-            <div class="card">
-                <div class="lbl">BTC at Gold Parity</div>
-                <div id="btcGoldParity" class="val">&mdash;</div>
-                <div class="sub">to match gold's market cap</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Multiple of Current Price</div>
-                <div id="goldMultCurrent" class="val">&mdash;</div>
-                <div class="sub">to reach gold parity</div>
-                <div id="goldMultDelta" class="delta" hidden></div>
-            </div>
-        </div>
+        </section>
+        <p class="tagline">A live read on the Bitcoin network &mdash; market, macro comparisons, network health, security and sentiment &mdash; from public, keyless sources. Refreshes every 60 seconds.</p>
 
-        <h2>Bitcoin vs. US Debt</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="lbl">$1T Pace</div>
-                <div id="debtPace" class="val">&mdash;</div>
-                <div id="debtPaceSub" class="sub">to add another trillion</div>
+        <section id="market" class="block">
+            <div class="section-head">
+                <div>
+                    <h2>Market</h2>
+                    <p class="desc">Spot price, size, and how actively it is trading.</p>
+                </div>
+                <div class="tools"><a class="chip mini" href="info.html#market">About &#8599;</a></div>
             </div>
-            <div class="card">
-                <div class="lbl">US National Debt</div>
-                <div id="debtTotal" class="val">&mdash;</div>
-                <div id="debtAsOf" class="sub">&mdash;</div>
+            <div class="grid">
+                <div class="card">
+                    <div class="lbl">Price (USD)</div>
+                    <div id="price" class="val skeleton"></div>
+                    <div id="priceChange" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Market Cap</div>
+                    <div id="mcap" class="val skeleton"></div>
+                    <div id="mcapRank" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">24h Volume</div>
+                    <div id="vol24" class="val skeleton"></div>
+                    <div class="sub">USD</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">All-Time High</div>
+                    <div id="ath" class="val skeleton"></div>
+                    <div id="athDelta" class="sub">&mdash;</div>
+                </div>
             </div>
-            <div class="card">
-                <div class="lbl">Required BTC Price</div>
-                <div id="debtPerBtc" class="val">&mdash;</div>
-                <div class="sub">debt &divide; circulating supply</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Multiple of Current Price</div>
-                <div id="debtMultCurrent" class="val">&mdash;</div>
-                <div class="sub">how high BTC must climb</div>
-                <div id="debtMultDelta" class="delta" hidden></div>
-            </div>
-            <div class="card span-2">
-                <div class="lbl">Debt per US Household</div>
-                <div id="debtPerHousehold" class="val">&mdash;</div>
-                <div class="sub">~133M households</div>
-            </div>
-            <div class="card span-2">
-                <div class="lbl">Debt per US Person</div>
-                <div id="debtPerPerson" class="val">&mdash;</div>
-                <div class="sub">~342M people</div>
-            </div>
-        </div>
+        </section>
 
-        <h2>Bitcoin vs. Money &amp; Markets</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="lbl">US Broad Money (M2)</div>
-                <div id="m2Total" class="val">&mdash;</div>
-                <div id="m2AsOf" class="sub">&mdash;</div>
+        <section id="macro" class="block">
+            <div class="section-head">
+                <div>
+                    <h2>Macro</h2>
+                    <p class="desc">Bitcoin measured against gold, US debt, broad money and equities. A &ldquo;multiple&rdquo; is how many times the current price BTC would need to reach parity.</p>
+                </div>
+                <div class="tools"><a class="chip mini" href="info.html#macro">About &#8599;</a></div>
             </div>
-            <div class="card">
-                <div class="lbl">BTC at M2 Parity</div>
-                <div id="btcM2Parity" class="val">&mdash;</div>
-                <div class="sub">to match US broad money</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Multiple of Current Price</div>
-                <div id="m2MultCurrent" class="val">&mdash;</div>
-                <div class="sub">to reach M2 parity</div>
-                <div id="m2MultDelta" class="delta" hidden></div>
-            </div>
-            <div class="card">
-                <div class="lbl">BTC as % of M2</div>
-                <div id="btcPctM2" class="val">&mdash;</div>
-                <div class="sub">market cap ÷ broad money</div>
-            </div>
-            <div class="card">
-                <div class="lbl">US Equities Market Cap</div>
-                <div id="eqTotal" class="val">&mdash;</div>
-                <div id="eqAsOf" class="sub">&mdash;</div>
-            </div>
-            <div class="card">
-                <div class="lbl">BTC at Equity Parity</div>
-                <div id="btcEqParity" class="val">&mdash;</div>
-                <div class="sub">to match all US listed stock</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Multiple of Current Price</div>
-                <div id="eqMultCurrent" class="val">&mdash;</div>
-                <div class="sub">to reach equity parity</div>
-                <div id="eqMultDelta" class="delta" hidden></div>
-            </div>
-            <div class="card">
-                <div class="lbl">BTC as % of US Equities</div>
-                <div id="btcPctEq" class="val">&mdash;</div>
-                <div class="sub">market cap ÷ listed market cap</div>
-            </div>
-        </div>
 
-        <h2>Network</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="lbl">Block Height</div>
-                <div id="blockHeight" class="val">&mdash;</div>
-                <div id="blockTime" class="sub">&mdash;</div>
+            <h3 class="subhead">Bitcoin vs. Gold</h3>
+            <div class="grid">
+                <div class="card">
+                    <div class="lbl">Gold Price</div>
+                    <div id="goldPrice" class="val skeleton"></div>
+                    <div id="goldChange" class="sub">per troy oz</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Gold Market Cap</div>
+                    <div id="goldMcap" class="val skeleton"></div>
+                    <div class="sub">~6.835B oz above ground</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">BTC at Gold Parity</div>
+                    <div id="btcGoldParity" class="val skeleton"></div>
+                    <div class="sub">to match gold's market cap</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Multiple of Current Price</div>
+                    <div id="goldMultCurrent" class="val skeleton"></div>
+                    <div class="sub">to reach gold parity</div>
+                    <div id="goldMultDelta" class="delta" hidden></div>
+                </div>
             </div>
-            <div class="card">
-                <div class="lbl">Mempool Size</div>
-                <div id="mempoolSize" class="val">&mdash;</div>
-                <div id="mempoolWeight" class="sub">&mdash;</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Recommended Fee</div>
-                <div id="feeFast" class="val">&mdash;</div>
-                <div id="feeSlow" class="sub">&mdash;</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Difficulty Adjustment</div>
-                <div id="diffAdj" class="val">&mdash;</div>
-                <div id="diffEta" class="sub">&mdash;</div>
-            </div>
-            <div class="card span-2">
-                <div class="lbl">Hash Rate</div>
-                <div id="hashrate" class="val">&mdash;</div>
-                <div class="sub">current estimate, EH/s</div>
-            </div>
-            <div class="card span-2">
-                <div class="lbl">Circulating Supply</div>
-                <div id="supply" class="val">&mdash;</div>
-                <div id="supplyPct" class="sub">&mdash;</div>
-            </div>
-        </div>
 
-        <h2>Security &amp; Issuance</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="lbl">Miner Revenue (24h)</div>
-                <div id="minerRevenue" class="val">&mdash;</div>
-                <div id="minerRevenueUsd" class="sub">&mdash;</div>
+            <h3 class="subhead">Bitcoin vs. US Debt</h3>
+            <div class="grid">
+                <div class="card">
+                    <div class="lbl">$1T Pace</div>
+                    <div id="debtPace" class="val skeleton"></div>
+                    <div id="debtPaceSub" class="sub">to add another trillion</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">US National Debt</div>
+                    <div id="debtTotal" class="val skeleton"></div>
+                    <div id="debtAsOf" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Required BTC Price</div>
+                    <div id="debtPerBtc" class="val skeleton"></div>
+                    <div class="sub">debt &divide; circulating supply</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Multiple of Current Price</div>
+                    <div id="debtMultCurrent" class="val skeleton"></div>
+                    <div class="sub">how high BTC must climb</div>
+                    <div id="debtMultDelta" class="delta" hidden></div>
+                </div>
+                <div class="card span-2">
+                    <div class="lbl">Debt per US Household</div>
+                    <div id="debtPerHousehold" class="val skeleton"></div>
+                    <div class="sub">~133M households</div>
+                </div>
+                <div class="card span-2">
+                    <div class="lbl">Debt per US Person</div>
+                    <div id="debtPerPerson" class="val skeleton"></div>
+                    <div class="sub">~342M people</div>
+                </div>
             </div>
-            <div class="card">
-                <div class="lbl">Fee Share of Revenue</div>
-                <div id="feeShare" class="val">&mdash;</div>
-                <div class="sub">rest is block subsidy</div>
-                <div id="feeShareDelta" class="delta" hidden></div>
-            </div>
-            <div class="card">
-                <div class="lbl">Next Halving</div>
-                <div id="halvingEta" class="val">&mdash;</div>
-                <div id="halvingBlocks" class="sub">&mdash;</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Daily Issuance</div>
-                <div id="issuance" class="val">&mdash;</div>
-                <div id="issuanceSub" class="sub">&mdash;</div>
-            </div>
-            <div class="card span-2">
-                <div class="lbl">Mining Concentration</div>
-                <div id="poolTop3" class="val">&mdash;</div>
-                <div id="poolTop1" class="sub">&mdash;</div>
-            </div>
-            <div class="card span-2">
-                <div class="lbl">Satoshis per Person</div>
-                <div id="satsPerPerson" class="val">&mdash;</div>
-                <div class="sub">if spread evenly across ~8.25B people</div>
-            </div>
-        </div>
 
-        <h2>On-Chain Activity</h2>
-        <div class="grid">
-            <div class="card">
-                <div class="lbl">Active Addresses</div>
-                <div id="activeAddr" class="val">&mdash;</div>
-                <div id="activeAddrDate" class="sub">&mdash;</div>
+            <h3 class="subhead">Bitcoin vs. Money &amp; Markets</h3>
+            <div class="grid">
+                <div class="card">
+                    <div class="lbl">US Broad Money (M2)</div>
+                    <div id="m2Total" class="val skeleton"></div>
+                    <div id="m2AsOf" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">BTC at M2 Parity</div>
+                    <div id="btcM2Parity" class="val skeleton"></div>
+                    <div class="sub">to match US broad money</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Multiple of Current Price</div>
+                    <div id="m2MultCurrent" class="val skeleton"></div>
+                    <div class="sub">to reach M2 parity</div>
+                    <div id="m2MultDelta" class="delta" hidden></div>
+                </div>
+                <div class="card">
+                    <div class="lbl">BTC as % of M2</div>
+                    <div id="btcPctM2" class="val skeleton"></div>
+                    <div class="sub">market cap &divide; broad money</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">US Equities Market Cap</div>
+                    <div id="eqTotal" class="val skeleton"></div>
+                    <div id="eqAsOf" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">BTC at Equity Parity</div>
+                    <div id="btcEqParity" class="val skeleton"></div>
+                    <div class="sub">to match all US listed stock</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Multiple of Current Price</div>
+                    <div id="eqMultCurrent" class="val skeleton"></div>
+                    <div class="sub">to reach equity parity</div>
+                    <div id="eqMultDelta" class="delta" hidden></div>
+                </div>
+                <div class="card">
+                    <div class="lbl">BTC as % of US Equities</div>
+                    <div id="btcPctEq" class="val skeleton"></div>
+                    <div class="sub">market cap &divide; listed market cap</div>
+                </div>
             </div>
-            <div class="card">
-                <div class="lbl">Transactions (24h)</div>
-                <div id="txCount" class="val">&mdash;</div>
-                <div class="sub">confirmed on-chain</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Lightning Capacity</div>
-                <div id="lnCapacity" class="val">&mdash;</div>
-                <div id="lnCapacityPct" class="sub">&mdash;</div>
-            </div>
-            <div class="card">
-                <div class="lbl">Lightning Channels</div>
-                <div id="lnChannels" class="val">&mdash;</div>
-                <div id="lnNodes" class="sub">&mdash;</div>
-            </div>
-        </div>
+        </section>
 
-        <h2>Sentiment</h2>
-        <div class="grid">
-            <div class="card gauge span-2">
-                <div class="lbl">Fear &amp; Greed Index</div>
-                <svg class="gauge-svg" viewBox="0 0 160 88">
-                    <defs>
-                        <linearGradient id="fgGrad" x1="0" x2="1" y1="0" y2="0">
-                            <stop offset="0%"   class="fg-stop-down"/>
-                            <stop offset="33%"  class="fg-stop-accent"/>
-                            <stop offset="66%"  class="fg-stop-warn"/>
-                            <stop offset="100%" class="fg-stop-live"/>
-                        </linearGradient>
-                    </defs>
-                    <path class="fg-track" d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke-width="14" stroke-linecap="round"/>
-                    <path d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke="url(#fgGrad)" stroke-width="14" stroke-linecap="round" id="fgArc" stroke-dasharray="201" stroke-dashoffset="201"/>
-                    <line id="fgNeedle" class="fg-needle" x1="80" y1="80" x2="80" y2="22" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90 80 80)"/>
-                    <circle class="fg-hub" cx="80" cy="80" r="4"/>
-                </svg>
-                <div id="fgValue" class="gauge-label">&mdash;</div>
-                <div id="fgClass" class="gauge-classification">&mdash;</div>
+        <section id="network" class="block">
+            <div class="section-head">
+                <div>
+                    <h2>Network</h2>
+                    <p class="desc">Chain tip, mempool congestion, fees, mining power and the supply schedule.</p>
+                </div>
+                <div class="tools"><a class="chip mini" href="info.html#network">About &#8599;</a></div>
             </div>
-            <div class="card span-2">
-                <div class="lbl">Fear &amp; Greed (30 days)</div>
-                <div class="chart-wrap"><canvas id="fgChart"></canvas></div>
+            <div class="grid">
+                <div class="card">
+                    <div class="lbl">Block Height</div>
+                    <div id="blockHeight" class="val skeleton"></div>
+                    <div id="blockTime" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Mempool Size</div>
+                    <div id="mempoolSize" class="val skeleton"></div>
+                    <div id="mempoolWeight" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Recommended Fee</div>
+                    <div id="feeFast" class="val skeleton"></div>
+                    <div id="feeSlow" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Difficulty Adjustment</div>
+                    <div id="diffAdj" class="val skeleton"></div>
+                    <div id="diffEta" class="sub">&mdash;</div>
+                    <div class="meter" aria-hidden="true"><i id="diffMeter"></i></div>
+                    <div class="meter-cap"><span id="diffMeterCap">epoch progress</span><span id="diffMeterBlocks"></span></div>
+                </div>
+                <div class="card span-2">
+                    <div class="lbl">Hash Rate</div>
+                    <div id="hashrate" class="val skeleton"></div>
+                    <div class="sub">3-day estimate, EH/s</div>
+                </div>
+                <div class="card span-2">
+                    <div class="lbl">Circulating Supply</div>
+                    <div id="supply" class="val skeleton"></div>
+                    <div id="supplyPct" class="sub">&mdash;</div>
+                    <div class="meter" aria-hidden="true"><i id="supplyMeter"></i></div>
+                    <div class="meter-cap"><span>mined</span><span>21,000,000 cap</span></div>
+                </div>
+                <div class="card span-4">
+                    <div class="chart-head">
+                        <div class="lbl">Mempool fee histogram &middot; pending vMB by fee rate</div>
+                        <span id="feeChartTotal" class="range-delta">&mdash;</span>
+                    </div>
+                    <div class="chart-wrap chart-short"><canvas id="feeChart"></canvas></div>
+                </div>
             </div>
-        </div>
+        </section>
 
-        <h2>History</h2>
-        <div class="chart-row">
+        <section id="security" class="block">
+            <div class="section-head">
+                <div>
+                    <h2>Security &amp; Issuance</h2>
+                    <p class="desc">What miners are paid to secure the chain, where that pay comes from, and how concentrated it is.</p>
+                </div>
+                <div class="tools"><a class="chip mini" href="info.html#security">About &#8599;</a></div>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <div class="lbl">Miner Revenue (24h)</div>
+                    <div id="minerRevenue" class="val skeleton"></div>
+                    <div id="minerRevenueUsd" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Fee Share of Revenue</div>
+                    <div id="feeShare" class="val skeleton"></div>
+                    <div class="sub">rest is block subsidy</div>
+                    <div id="feeShareDelta" class="delta" hidden></div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Next Halving</div>
+                    <div id="halvingEta" class="val skeleton"></div>
+                    <div id="halvingBlocks" class="sub">&mdash;</div>
+                    <div class="meter" aria-hidden="true"><i id="halvingMeter"></i></div>
+                    <div class="meter-cap"><span id="halvingMeterCap">epoch progress</span><span id="halvingMeterPct"></span></div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Daily Issuance</div>
+                    <div id="issuance" class="val skeleton"></div>
+                    <div id="issuanceSub" class="sub">&mdash;</div>
+                </div>
+                <div class="card span-2">
+                    <div class="lbl">Mining Concentration</div>
+                    <div id="poolTop3" class="val skeleton"></div>
+                    <div id="poolTop1" class="sub">&mdash;</div>
+                </div>
+                <div class="card span-2">
+                    <div class="lbl">Satoshis per Person</div>
+                    <div id="satsPerPerson" class="val skeleton"></div>
+                    <div class="sub">if spread evenly across ~8.25B people</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="onchain" class="block">
+            <div class="section-head">
+                <div>
+                    <h2>On-Chain Activity</h2>
+                    <p class="desc">Ledger usage and the Lightning payment layer.</p>
+                </div>
+                <div class="tools"><a class="chip mini" href="info.html#onchain">About &#8599;</a></div>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <div class="lbl">Active Addresses</div>
+                    <div id="activeAddr" class="val skeleton"></div>
+                    <div id="activeAddrDate" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Transactions (24h)</div>
+                    <div id="txCount" class="val skeleton"></div>
+                    <div class="sub">confirmed on-chain</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Lightning Capacity</div>
+                    <div id="lnCapacity" class="val skeleton"></div>
+                    <div id="lnCapacityPct" class="sub">&mdash;</div>
+                </div>
+                <div class="card">
+                    <div class="lbl">Lightning Channels</div>
+                    <div id="lnChannels" class="val skeleton"></div>
+                    <div id="lnNodes" class="sub">&mdash;</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sentiment" class="block">
+            <div class="section-head">
+                <div>
+                    <h2>Sentiment</h2>
+                    <p class="desc">Crypto Fear &amp; Greed index &mdash; 0 is extreme fear, 100 is extreme greed. Published once a day by alternative.me; the 30-day average shows the trend under the daily noise.</p>
+                </div>
+                <div class="tools">
+                    <div class="seg" role="group" aria-label="Fear &amp; Greed range">
+                        <button type="button" data-fg-range="90" aria-pressed="true">90d</button>
+                        <button type="button" data-fg-range="180" aria-pressed="false">180d</button>
+                    </div>
+                    <a class="chip mini" href="info.html#sentiment">About &#8599;</a>
+                </div>
+            </div>
+            <div class="sentiment-row">
+                <div class="card gauge">
+                    <div class="lbl">Fear &amp; Greed today</div>
+                    <svg class="gauge-svg" viewBox="0 0 160 88" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="fgGrad" x1="0" x2="1" y1="0" y2="0">
+                                <stop offset="0%"   class="fg-stop-down"/>
+                                <stop offset="33%"  class="fg-stop-accent"/>
+                                <stop offset="66%"  class="fg-stop-warn"/>
+                                <stop offset="100%" class="fg-stop-live"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="fg-track" d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke-width="14" stroke-linecap="round"/>
+                        <path d="M 16 80 A 64 64 0 0 1 144 80" fill="none" stroke="url(#fgGrad)" stroke-width="14" stroke-linecap="round" id="fgArc" stroke-dasharray="201" stroke-dashoffset="201"/>
+                        <line class="fg-tick" x1="27.7" y1="27.7" x2="24.1" y2="24.1"/>
+                        <line class="fg-tick" x1="80" y1="6" x2="80" y2="1"/>
+                        <line class="fg-tick" x1="132.3" y1="27.7" x2="135.9" y2="24.1"/>
+                        <line id="fgNeedle" class="fg-needle" x1="80" y1="80" x2="80" y2="22" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90 80 80)"/>
+                        <circle class="fg-hub" cx="80" cy="80" r="4"/>
+                    </svg>
+                    <div id="fgValue" class="gauge-label">&mdash;</div>
+                    <div id="fgClass" class="gauge-classification">&mdash;</div>
+                    <div id="fgYesterday" class="sub">&mdash;</div>
+                    <div class="gauge-bands" aria-hidden="true">
+                        <span><i style="background: var(--down)"></i>0</span>
+                        <span><i style="background: var(--accent)"></i>25</span>
+                        <span><i style="background: var(--warn)"></i>50</span>
+                        <span><i style="background: var(--live)"></i>75</span>
+                        <span>100</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="chart-head">
+                        <div id="fgChartLabel" class="lbl">Fear &amp; Greed &middot; last 90 days</div>
+                        <div class="legend" aria-hidden="true">
+                            <span class="lg"><i class="lg-line" style="background: var(--magenta)"></i>Daily</span>
+                            <span class="lg"><i class="lg-line" style="background: var(--muted)"></i>30-day average</span>
+                        </div>
+                    </div>
+                    <div class="chart-wrap chart-tall"><canvas id="fgChart"></canvas></div>
+                    <div class="stat-row">
+                        <div class="stat"><span class="lbl">Average</span><span id="fgAvg" class="stat-val">&mdash;</span><span id="fgAvgSub" class="stat-sub">over range</span></div>
+                        <div class="stat"><span class="lbl">Low</span><span id="fgLow" class="stat-val">&mdash;</span><span id="fgLowDate" class="stat-sub">&mdash;</span></div>
+                        <div class="stat"><span class="lbl">High</span><span id="fgHigh" class="stat-val">&mdash;</span><span id="fgHighDate" class="stat-sub">&mdash;</span></div>
+                        <div class="stat"><span class="lbl">vs. 30-day avg</span><span id="fgTrend" class="stat-val">&mdash;</span><span id="fgTrendSub" class="stat-sub">&mdash;</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="history" class="block">
+            <div class="section-head">
+                <div>
+                    <h2>History</h2>
+                    <p class="desc">Daily BTC/USD close. The one-year series is fetched once an hour and sliced locally, so switching ranges costs no requests.</p>
+                </div>
+                <div class="tools">
+                    <div class="seg" role="group" aria-label="Price range">
+                        <button type="button" data-price-range="30" aria-pressed="false">30d</button>
+                        <button type="button" data-price-range="90" aria-pressed="true">90d</button>
+                        <button type="button" data-price-range="180" aria-pressed="false">180d</button>
+                        <button type="button" data-price-range="365" aria-pressed="false">1y</button>
+                    </div>
+                    <a class="chip mini" href="info.html#history">About &#8599;</a>
+                </div>
+            </div>
             <div class="card">
-                <div class="lbl">Price (90 days, USD)</div>
-                <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+                <div class="chart-head">
+                    <div id="priceChartLabel" class="lbl">BTC/USD &middot; last 90 days</div>
+                    <span id="priceRangeDelta" class="range-delta">&mdash;</span>
+                </div>
+                <div class="chart-wrap chart-tall"><canvas id="priceChart"></canvas></div>
             </div>
-            <div class="card">
-                <div class="lbl">Mempool Fee Histogram (vB)</div>
-                <div class="chart-wrap"><canvas id="feeChart"></canvas></div>
+        </section>
+
+        <details class="journal" id="journalPanel">
+            <summary>
+                <span class="lbl">Data &amp; history</span>
+                <span class="chips">
+                    <span id="journalStatus" class="chip">Journal: &mdash;</span>
+                    <span id="lastUpdated" class="chip last-updated">&mdash;</span>
+                </span>
+            </summary>
+            <div class="journal-body">
+                <p>The &ldquo;vs. 30 days ago&rdquo; chips come from a daily snapshot kept in this browser only &mdash; nothing is uploaded. Export it to keep a copy, import to restore it on another machine, or rebuild about a year of history from public archives.</p>
+                <div class="journal-row">
+                    <button id="journalExport" class="ghost" type="button">Export history</button>
+                    <button id="journalImport" class="ghost" type="button">Import</button>
+                    <button id="journalRebuild" class="ghost" type="button">Rebuild from APIs</button>
+                    <input id="journalFile" type="file" accept="application/json,.json" hidden>
+                </div>
             </div>
-        </div>
-
-        <div class="refresh-row">
-            <button id="refreshBtn" class="refresh" type="button">Refresh</button>
-            <span id="lastUpdated" class="chip last-updated">&mdash;</span>
-        </div>
-
-        <div class="journal-row">
-            <span id="journalStatus" class="chip">Journal: &mdash;</span>
-            <button id="journalExport" class="ghost" type="button">Export history</button>
-            <button id="journalImport" class="ghost" type="button">Import</button>
-            <button id="journalRebuild" class="ghost" type="button">Rebuild from APIs</button>
-            <input id="journalFile" type="file" accept="application/json,.json" hidden>
-        </div>
+        </details>
 
         <footer class="footer">
             <a href="https://observation-deck.netlify.app/">Observation Deck</a> &nbsp;&middot;&nbsp;
             <a href="info.html">About metrics</a> &nbsp;&middot;&nbsp;
-            <a href="https://github.com/00xJS/Blockwatch">GitHub</a><br>
+            <a href="https://github.com/00xJS/Blockwatch">GitHub</a> &nbsp;&middot;&nbsp;
+            <span class="kbd">R</span> refreshes<br>
             Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> ·
             <a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a> ·
             <a href="https://www.blockchain.com/explorer" target="_blank" rel="noopener">Blockchain.com</a> ·
@@ -688,7 +1262,6 @@
             <a href="https://data.worldbank.org/" target="_blank" rel="noopener">World Bank</a>
         </footer>
     </div>
-
 <script>
 const TARGET_SUPPLY = 21_000_000;
 
@@ -707,15 +1280,20 @@ const WORLD_POPULATION = 8_250_000_000; // UN World Population Prospects, ~2026
 const HALVING_INTERVAL = 210_000;
 const BLOCKS_PER_DAY = 144;
 
+const APP_NAME = 'Blockwatch';
+
 const statusEl  = document.getElementById('status');
 const statusMsg = document.getElementById('statusMsg');
 const refreshBtn = document.getElementById('refreshBtn');
 const lastUpdatedEl = document.getElementById('lastUpdated');
-let priceChart = null, feeChart = null, fgChart = null;
+let priceChart = null, feeChart = null, fgChart = null, sparkChart = null;
 
-function setStatus(kind, msg) {
-    statusEl.className = 'chip ' + ({ ok: 'ok', warn: 'warn', error: 'down' }[kind] || '');
-    statusMsg.textContent = msg;
+/* The status chip sits in the top bar, so it shows a short label and
+   carries the full message in its tooltip. */
+function setStatus(kind, msg, short) {
+    statusEl.className = 'chip status ' + ({ ok: 'ok', warn: 'warn', error: 'down' }[kind] || '');
+    statusMsg.textContent = short || msg;
+    statusEl.title = msg;
 }
 
 /* Reading a value off a chart used to require landing the cursor within
@@ -769,6 +1347,7 @@ function deckChartTheme() {
         accent: v('--accent'), accentDeep: v('--accent-deep'), magenta: v('--magenta'),
         live: v('--live'), warn: v('--warn'), down: v('--down'),
         muted: v('--muted'), faint: v('--faint'),
+        mono: v('--font-mono'),
         grid: Chart.defaults.borderColor,
         accentFill: 'rgba(255,154,68,0.12)',
         magentaFill: 'rgba(194,62,140,0.15)',
@@ -809,9 +1388,66 @@ function fmtPct(v, digits = 2) {
 }
 function setText(id, text, dir) {
     const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.textContent;
     el.textContent = text;
-    el.classList.remove('up', 'down', 'warn');
+    el.classList.remove('up', 'down', 'warn', 'skeleton');
     if (dir) el.classList.add(dir);
+    // A short glow when a live number actually changes, so movement
+    // registers without staring at the digits.
+    if (prev && prev.trim() && prev !== '—' && prev !== text &&
+        (el.classList.contains('val') || el.classList.contains('hero-price'))) {
+        el.classList.remove('flash');
+        void el.offsetWidth;   // restart the animation
+        el.classList.add('flash');
+    }
+}
+
+// Progress meters: fill width in percent, clamped to the track.
+function setMeter(id, pct) {
+    const el = document.getElementById(id);
+    if (!el || !Number.isFinite(pct)) return;
+    el.style.width = `${Math.min(100, Math.max(0, pct)).toFixed(2)}%`;
+}
+
+// Anything still shimmering after a full refresh has no source to fill
+// it — show a dash rather than loading forever.
+function settleSkeletons() {
+    document.querySelectorAll('.skeleton').forEach(el => {
+        el.classList.remove('skeleton');
+        if (!el.textContent.trim()) el.textContent = '—';
+    });
+}
+
+// "#rrggbb" token → rgba() at the given alpha, for canvas fills.
+function withAlpha(hex, alpha) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return hex;
+    const n = parseInt(m[1], 16);
+    return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+const fmtDay = (ts) => new Date(ts)
+    .toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const fmtDayFull = (ts) => new Date(ts)
+    .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+/* Headline price: the hero figure, the top-bar ticker and the tab
+   title, so the number is readable from another tab. */
+function renderHeadline(price, change24h) {
+    const txt = fmtUSD(price, 0);
+    setText('heroPrice', txt);
+    setText('tickerPrice', txt);
+    if (Number.isFinite(change24h)) {
+        const dir = change24h >= 0 ? 'up' : 'down';
+        setText('heroChange', `${fmtPct(change24h)} · 24h`, dir);
+        setText('tickerChange', fmtPct(change24h, 1), dir);
+    } else {
+        setText('heroChange', 'via mempool.space');
+        setText('tickerChange', '');
+        setText('heroAth', 'CoinGecko unavailable — market cap, ATH and 24h change paused');
+    }
+    document.title = `${txt} · ${APP_NAME}`;
 }
 
 /* ==================================================================
@@ -962,7 +1598,7 @@ async function backfillJournal({ force = false } = {}) {
     // surest way to trip CoinGecko's free-tier limiter, and a 429 there
     // comes back without CORS headers — which the browser reports as an
     // opaque "CORS policy" failure rather than a rate limit.
-    const btc = await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=365&interval=daily');
+    const btc = await getPriceHistory();   // shared with the chart; one request an hour
     await pause(1200);
     const gold = await fetchJSON('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=365&interval=daily');
     const debt = await fetchJSON(
@@ -1060,10 +1696,15 @@ async function loadMarketFallback() {
 
     setText('price', fmtUSD(price, 0));
     setText('priceChange', 'via mempool.space · CoinGecko unavailable');
+    renderHeadline(price, null);
 
-    marketSnapshot = { ...(marketSnapshot || {}), price, supply, degraded: true };
+    // Market cap is just price × supply, so the fallback can carry it too.
+    const marketCap = Number.isFinite(supply) ? price * supply : marketSnapshot?.marketCap;
+    marketSnapshot = { ...(marketSnapshot || {}), price, supply, marketCap, degraded: true };
     if (Number.isFinite(supply)) {
         setText('satsPerPerson', `${Math.round((supply * 1e8) / WORLD_POPULATION).toLocaleString()} sats`);
+        setText('mcap', fmtUSD(marketCap, 0));
+        setText('mcapRank', 'price × supply · CoinGecko unavailable');
     }
     recordToday({ price });
     renderDelta('priceDelta', price, 'price');
@@ -1084,14 +1725,17 @@ async function loadMarket() {
     setText('price', fmtUSD(m.current_price.usd, 0));
     const ch = m.price_change_percentage_24h;
     setText('priceChange', `${fmtPct(ch)} 24h`, ch >= 0 ? 'up' : 'down');
+    renderHeadline(m.current_price.usd, ch);
     setText('mcap', fmtUSD(m.market_cap.usd, 0));
     setText('mcapRank', `Rank #${data.market_cap_rank}`);
     setText('vol24', fmtUSD(m.total_volume.usd, 0));
     setText('ath', fmtUSD(m.ath.usd, 0));
     const athDelta = m.ath_change_percentage.usd;
     setText('athDelta', `${fmtPct(athDelta)} from ATH`, athDelta >= -5 ? 'up' : 'down');
+    setText('heroAth', `${fmtPct(athDelta, 1)} from the ${fmtUSD(m.ath.usd, 0)} all-time high`);
     setText('supply', `${fmtCompact(m.circulating_supply)} BTC`);
     setText('supplyPct', `${(m.circulating_supply / TARGET_SUPPLY * 100).toFixed(2)}% of 21M cap`);
+    setMeter('supplyMeter', m.circulating_supply / TARGET_SUPPLY * 100);
 
     marketSnapshot = {
         price:     m.current_price.usd,
@@ -1219,12 +1863,35 @@ async function loadMacroGold() {
     renderGoldDerived();
 }
 
-/* The 90-day chart is daily-granularity data, so refetching it on every
-   60-second refresh spent a CoinGecko request per minute to redraw an
-   identical line. Cached for an hour, which keeps headroom under the
-   free-tier rate limit for the history backfill. */
+/* Daily-granularity data, so refetching it every 60 seconds spent a
+   CoinGecko request per minute to redraw an identical line. One request
+   fetches the full year and is cached for an hour; every range on the
+   chart, the hero sparkline and the history backfill all slice from it. */
 const PRICE_HISTORY_TTL_MS = 60 * 60 * 1000;
+const PRICE_HISTORY_DAYS = 365;
 let priceHistoryCache = null;
+let priceRange = 90;
+
+async function getPriceHistory() {
+    const fresh = priceHistoryCache && (Date.now() - priceHistoryCache.ts) < PRICE_HISTORY_TTL_MS;
+    if (!fresh) {
+        priceHistoryCache = {
+            ts: Date.now(),
+            data: await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart' +
+                                  `?vs_currency=usd&days=${PRICE_HISTORY_DAYS}&interval=daily`),
+        };
+    }
+    return priceHistoryCache.data;
+}
+
+// The last `days` daily closes plus the current point.
+function lastDays(data, days) {
+    return (data.prices || []).slice(-(days + 1)).map(([ts, v]) => ({ ts, v }));
+}
+function rangeChange(points) {
+    if (points.length < 2 || !(points[0].v > 0)) return null;
+    return ((points[points.length - 1].v - points[0].v) / points[0].v) * 100;
+}
 
 /* Bitcoin against US broad money and US equities.
 
@@ -1304,7 +1971,7 @@ function renderMoneyDerived() {
         const mult = parity / price;
         setText(ids.parity, '$' + fmtCompact(parity));
         setText(ids.mult, `${mult.toFixed(1)}× current`);
-        setText(ids.pct, `${(marketCap / latest.value * 100).toFixed(2)}%`);
+        setText(ids.pct, Number.isFinite(marketCap) ? `${(marketCap / latest.value * 100).toFixed(2)}%` : '—');
         return mult;
     };
 
@@ -1336,29 +2003,30 @@ async function loadMacroMoney() {
 }
 
 async function loadPriceHistory() {
-    const fresh = priceHistoryCache && (Date.now() - priceHistoryCache.ts) < PRICE_HISTORY_TTL_MS;
-    if (fresh && priceChart) return;   // nothing new to draw
-    if (!fresh) {
-        priceHistoryCache = {
-            ts: Date.now(),
-            data: await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=90&interval=daily'),
-        };
-    }
-    const data = priceHistoryCache.data;
-    const labels = data.prices.map(p => new Date(p[0]).toISOString().slice(5, 10));
-    // Full dates for the tooltip — "07-16" alone is ambiguous across a year.
-    const fullDates = data.prices.map(p => new Date(p[0])
-        .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }));
-    const values = data.prices.map(p => p[1]);
+    const data = await getPriceHistory();
+    renderPriceChart(data);
+    renderSparkline(data);
+}
+
+function renderPriceChart(data) {
+    const pts = lastDays(data, priceRange);
+    if (!pts.length) return;
     const T = deckChartTheme();
+    const change = rangeChange(pts);
+    const rangeLabel = priceRange === 365 ? 'year' : `${priceRange} days`;
+    setText('priceChartLabel', `BTC/USD · last ${rangeLabel}`);
+    if (change !== null) {
+        setText('priceRangeDelta', `${fmtPct(change, 1)} over ${priceRange === 365 ? '1y' : priceRange + 'd'}`,
+                change >= 0 ? 'up' : 'down');
+    }
     if (priceChart) priceChart.destroy();
     priceChart = new Chart(document.getElementById('priceChart'), {
         type: 'line',
         data: {
-            labels,
+            labels: pts.map(p => fmtDay(p.ts)),
             datasets: [{
                 label: 'BTC/USD',
-                data: values,
+                data: pts.map(p => p.v),
                 borderColor: T.accent,
                 backgroundColor: T.accentFill,
                 borderWidth: 2,
@@ -1378,15 +2046,61 @@ async function loadPriceHistory() {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        title: items => fullDates[items[0].dataIndex],
+                        title: items => fmtDayFull(pts[items[0].dataIndex].ts),
                         label: ctx => fmtUSD(ctx.parsed.y, 0),
                     }
                 }
             },
             scales: {
-                x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
-                y: { ticks: { callback: v => fmtUSD(v, 0) }, grid: { color: T.grid } }
+                x: { ticks: { maxTicksLimit: priceRange > 90 ? 10 : 8, maxRotation: 0 }, grid: { display: false } },
+                y: { ticks: { callback: v => fmtUSD(v, 0), maxTicksLimit: 6 }, grid: { color: T.grid } }
             }
+        }
+    });
+}
+
+/* Hero sparkline — the last 30 days with no axes. The tooltip still
+   works, so every value stays reachable. */
+function renderSparkline(data) {
+    const pts = lastDays(data, 30);
+    if (pts.length < 2) return;
+    const T = deckChartTheme();
+    const change = rangeChange(pts);
+    if (change !== null) setText('sparkRange', fmtPct(change, 1), change >= 0 ? 'up' : 'down');
+    if (sparkChart) sparkChart.destroy();
+    sparkChart = new Chart(document.getElementById('sparkChart'), {
+        type: 'line',
+        data: {
+            labels: pts.map(p => fmtDay(p.ts)),
+            datasets: [{
+                data: pts.map(p => p.v),
+                borderColor: T.accent,
+                backgroundColor: T.accentFill,
+                borderWidth: 2,
+                fill: true,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                pointHoverBackgroundColor: T.accent,
+                pointHoverBorderColor: T.accent,
+                tension: 0.3,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: DECK_INTERACTION,
+            layout: { padding: { top: 4, bottom: 2 } },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: items => fmtDayFull(pts[items[0].dataIndex].ts),
+                        label: ctx => fmtUSD(ctx.parsed.y, 0),
+                    }
+                }
+            },
+            scales: { x: { display: false }, y: { display: false } }
         }
     });
 }
@@ -1401,6 +2115,7 @@ async function loadNetwork() {
     ]);
 
     setText('blockHeight', Number(tip).toLocaleString());
+    setText('kpiHeight', Number(tip).toLocaleString());
     renderHalving(Number(tip));
 
     const tipBlock = await fetchJSON(`https://mempool.space/api/v1/blocks/${tip}`).catch(() => null);
@@ -1408,8 +2123,10 @@ async function loadNetwork() {
         const ts = tipBlock[0].timestamp;
         const ago = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
         setText('blockTime', `${ago} min ago`);
+        setText('kpiHeightSub', `found ${ago} min ago`);
     } else {
         setText('blockTime', '—');
+        setText('kpiHeightSub', 'latest block');
     }
 
     setText('mempoolSize', `${fmtCompact(mempool.count)} tx`);
@@ -1418,6 +2135,8 @@ async function loadNetwork() {
 
     setText('feeFast', `${fees.fastestFee} sat/vB`);
     setText('feeSlow', `Hour: ${fees.hourFee} · Eco: ${fees.economyFee} sat/vB`);
+    setText('kpiFee', `${fees.fastestFee} sat/vB`);
+    setText('kpiFeeSub', `${fees.hourFee} within an hour · ${fees.economyFee} economy`);
 
     const hr = hashrate.currentHashrate / 1e18;
     setText('hashrate', `${hr.toFixed(2)} EH/s`);
@@ -1426,6 +2145,14 @@ async function loadNetwork() {
     setText('diffAdj', `${fmtPct(adj)}`, adj >= 0 ? 'up' : 'down');
     const days = Math.max(0, Math.round(diffAdj.remainingTime / (1000 * 60 * 60 * 24)));
     setText('diffEta', `~${days}d to next adjustment`);
+
+    const progress = Number(diffAdj.progressPercent);
+    if (Number.isFinite(progress)) {
+        setMeter('diffMeter', progress);
+        setText('diffMeterCap', `${progress.toFixed(1)}% of epoch`);
+        const left = Number(diffAdj.remainingBlocks);
+        if (Number.isFinite(left)) setText('diffMeterBlocks', `${left.toLocaleString()} blocks left`);
+    }
 
     return mempool;
 }
@@ -1465,6 +2192,13 @@ function renderHalving(tip) {
     setText('halvingBlocks', `${blocksLeft.toLocaleString()} blocks · ~${eta}`);
     setText('issuance', `${(subsidy * BLOCKS_PER_DAY).toFixed(1)} BTC/day`);
     setText('issuanceSub', `${subsidy} → ${subsidy / 2} BTC per block`);
+
+    setText('kpiHalving', `~${Math.round(daysLeft).toLocaleString()} days`);
+    setText('kpiHalvingSub', `${blocksLeft.toLocaleString()} blocks · ~${eta}`);
+    const done = ((tip % HALVING_INTERVAL) / HALVING_INTERVAL) * 100;
+    setMeter('halvingMeter', done);
+    setText('halvingMeterCap', `epoch ${epoch + 1} of 33`);
+    setText('halvingMeterPct', `${done.toFixed(1)}% complete`);
 
     lastTipHeight = tip;
     // If the market source is down and we had no supply to work from,
@@ -1576,6 +2310,9 @@ async function loadFeeHistogram(mempool) {
         if (b) b.v += vsize / 1_000_000;
     });
 
+    const total = buckets.reduce((s, b) => s + b.v, 0);
+    setText('feeChartTotal', `${total.toFixed(1)} vMB waiting · ${fmtCompact(mempool.count)} tx`);
+
     const T = deckChartTheme();
     if (feeChart) feeChart.destroy();
     feeChart = new Chart(document.getElementById('feeChart'), {
@@ -1587,6 +2324,7 @@ async function loadFeeHistogram(mempool) {
                 data: buckets.map(b => b.v),
                 backgroundColor: T.live,
                 borderRadius: 4,
+                maxBarThickness: 44,
             }]
         },
         options: {
@@ -1599,7 +2337,6 @@ async function loadFeeHistogram(mempool) {
                     callbacks: {
                         title: items => `${items[0].label} sat/vB`,
                         label: ctx => {
-                            const total = buckets.reduce((s, b) => s + b.v, 0);
                             const share = total > 0 ? ` · ${(ctx.parsed.y / total * 100).toFixed(0)}% of mempool` : '';
                             return `${ctx.parsed.y.toFixed(2)} vMB${share}`;
                         },
@@ -1623,17 +2360,79 @@ function fgClassification(v) {
     return                 { label: 'Extreme Greed', color: 'var(--live)' };
 }
 
+/* alternative.me publishes one reading a day, so the series is fetched
+   once an hour. 180 days are shown at most; 30 more are pulled so the
+   30-day average is complete from the first point of either range. */
+const FG_TTL_MS = 60 * 60 * 1000;
+const FG_SMA_DAYS = 30;
+const FG_MAX_RANGE = 180;
+let fgCache = null;
+let fgRange = 90;
+
+const FG_BANDS = [
+    { from: 0,  to: 25,  label: 'Extreme fear',  tone: 'down',   alpha: 0.09 },
+    { from: 25, to: 50,  label: 'Fear',          tone: 'accent', alpha: 0.06 },
+    { from: 50, to: 55,  label: 'Neutral',       tone: 'warn',   alpha: 0.06 },
+    { from: 55, to: 75,  label: 'Greed',         tone: 'live',   alpha: 0.05 },
+    { from: 75, to: 100, label: 'Extreme greed', tone: 'live',   alpha: 0.10 },
+];
+
+/* Sentiment bands behind the line, labelled at the right edge, so a
+   reading of 62 is legible as "greed" without consulting a legend. */
+const fgBandsPlugin = {
+    id: 'fgBands',
+    beforeDatasetsDraw(chart, _args, opts) {
+        const T = opts.theme;
+        if (!T) return;
+        const { ctx, chartArea: a, scales: { y } } = chart;
+        ctx.save();
+        FG_BANDS.forEach(b => {
+            const top = y.getPixelForValue(b.to);
+            const bottom = y.getPixelForValue(b.from);
+            ctx.fillStyle = withAlpha(T[b.tone], b.alpha);
+            ctx.fillRect(a.left, top, a.right - a.left, bottom - top);
+            if (bottom - top >= 12) {
+                ctx.fillStyle = T.faint;
+                ctx.font = `9px ${T.mono}`;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.label.toUpperCase(), a.right - 6, (top + bottom) / 2);
+            }
+        });
+        ctx.restore();
+    },
+};
+
 async function loadFearGreed() {
-    const data = await fetchJSON('https://api.alternative.me/fng/?limit=30');
-    const list = (data.data || []).slice().reverse();
-    if (!list.length) return;
+    const fresh = fgCache && (Date.now() - fgCache.ts) < FG_TTL_MS;
+    if (!fresh) {
+        const data = await fetchJSON(`https://api.alternative.me/fng/?limit=${FG_MAX_RANGE + FG_SMA_DAYS}`);
+        const list = (data.data || [])
+            .map(d => ({ ts: Number(d.timestamp) * 1000, v: parseInt(d.value, 10) }))
+            .filter(p => Number.isFinite(p.ts) && Number.isFinite(p.v))
+            .sort((a, b) => a.ts - b.ts);
+        if (!list.length) throw new Error('alternative.me: empty response');
+        fgCache = { ts: Date.now(), list };
+    }
+    renderFearGreed();
+}
+
+function renderFearGreed() {
+    const list = fgCache.list;
     const latest = list[list.length - 1];
-    const v = parseInt(latest.value, 10);
+    const prev = list[list.length - 2];
+    const v = latest.v;
     const cls = fgClassification(v);
 
-    document.getElementById('fgValue').textContent = v;
-    document.getElementById('fgValue').style.color = cls.color;
+    const valueEl = document.getElementById('fgValue');
+    valueEl.textContent = v;
+    valueEl.style.color = cls.color;
     document.getElementById('fgClass').textContent = cls.label;
+    if (prev) {
+        const d = v - prev.v;
+        setText('fgYesterday', `${prev.v} yesterday · ${d >= 0 ? '+' : ''}${d}`,
+                d > 0 ? 'up' : d < 0 ? 'down' : undefined);
+    }
 
     const arc = document.getElementById('fgArc');
     const arcLen = 201;
@@ -1641,29 +2440,82 @@ async function loadFearGreed() {
     const angle = -90 + (v / 100) * 180;
     document.getElementById('fgNeedle').setAttribute('transform', `rotate(${angle} 80 80)`);
 
-    const labels = list.map(d => new Date(d.timestamp * 1000).toISOString().slice(5, 10));
-    const fullDates = list.map(d => new Date(d.timestamp * 1000)
-        .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }));
-    const values = list.map(d => parseInt(d.value, 10));
+    setText('kpiFg', String(v));
+    document.getElementById('kpiFg').style.color = cls.color;
+    setText('kpiFgSub', cls.label);
+
+    renderFgChart();
+}
+
+function renderFgChart() {
+    if (!fgCache) return;
+    const all = fgCache.list;
+    // Trailing 30-day mean at every point with a full window behind it.
+    const sma = all.map((_, i) => {
+        if (i < FG_SMA_DAYS - 1) return null;
+        let s = 0;
+        for (let j = i - FG_SMA_DAYS + 1; j <= i; j++) s += all[j].v;
+        return s / FG_SMA_DAYS;
+    });
+    const start = Math.max(0, all.length - fgRange);
+    const pts = all.slice(start);
+    const avg = sma.slice(start);
+    if (!pts.length) return;
+
+    const mean = pts.reduce((s, p) => s + p.v, 0) / pts.length;
+    const low = pts.reduce((m, p) => (p.v < m.v ? p : m), pts[0]);
+    const high = pts.reduce((m, p) => (p.v > m.v ? p : m), pts[0]);
+    setText('fgAvg', mean.toFixed(0));
+    setText('fgAvgSub', `${fgClassification(Math.round(mean)).label} · ${pts.length}-day mean`);
+    setText('fgLow', String(low.v));
+    setText('fgLowDate', fmtDay(low.ts));
+    setText('fgHigh', String(high.v));
+    setText('fgHighDate', fmtDay(high.ts));
+
+    const latest = pts[pts.length - 1];
+    const latestAvg = avg[avg.length - 1];
+    if (Number.isFinite(latestAvg)) {
+        const gap = latest.v - latestAvg;
+        setText('fgTrend', `${gap >= 0 ? '+' : ''}${gap.toFixed(0)}`,
+                gap > 0 ? 'up' : gap < 0 ? 'down' : undefined);
+        setText('fgTrendSub', `today ${latest.v} vs. avg ${latestAvg.toFixed(0)}`);
+    }
+    setText('fgChartLabel', `Fear & Greed · last ${fgRange} days`);
+
     const T = deckChartTheme();
     if (fgChart) fgChart.destroy();
     fgChart = new Chart(document.getElementById('fgChart'), {
         type: 'line',
+        plugins: [fgBandsPlugin],
         data: {
-            labels,
-            datasets: [{
-                label: 'F&G',
-                data: values,
-                borderColor: T.magenta,
-                backgroundColor: T.magentaFill,
-                borderWidth: 2,
-                fill: true,
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                pointHoverBackgroundColor: T.magenta,
-                pointHoverBorderColor: T.magenta,
-                tension: 0.25,
-            }]
+            labels: pts.map(p => fmtDay(p.ts)),
+            datasets: [
+                {
+                    label: 'Daily',
+                    data: pts.map(p => p.v),
+                    borderColor: T.magenta,
+                    borderWidth: 2,
+                    fill: false,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    pointHoverBackgroundColor: T.magenta,
+                    pointHoverBorderColor: T.magenta,
+                    tension: 0.25,
+                },
+                {
+                    label: '30-day average',
+                    data: avg,
+                    borderColor: T.muted,
+                    borderWidth: 2,
+                    fill: false,
+                    pointRadius: 0,
+                    pointHoverRadius: 3,
+                    pointHoverBackgroundColor: T.muted,
+                    pointHoverBorderColor: T.muted,
+                    tension: 0.35,
+                    spanGaps: false,
+                },
+            ]
         },
         options: {
             responsive: true,
@@ -1671,25 +2523,29 @@ async function loadFearGreed() {
             interaction: DECK_INTERACTION,
             plugins: {
                 legend: { display: false },
+                fgBands: { theme: T },
                 tooltip: {
+                    filter: item => Number.isFinite(item.parsed.y),
                     callbacks: {
-                        title: items => fullDates[items[0].dataIndex],
-                        // The number alone is meaningless without its band.
-                        label: ctx => `${ctx.parsed.y} · ${fgClassification(ctx.parsed.y).label}`,
+                        title: items => fmtDayFull(pts[items[0].dataIndex].ts),
+                        label: ctx => ctx.datasetIndex === 0
+                            ? `${ctx.parsed.y} · ${fgClassification(ctx.parsed.y).label}`
+                            : `30-day avg ${ctx.parsed.y.toFixed(0)}`,
                     }
                 }
             },
             scales: {
-                x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
-                y: { min: 0, max: 100, grid: { color: T.grid } }
+                x: { ticks: { maxTicksLimit: fgRange > 90 ? 10 : 8, maxRotation: 0 }, grid: { display: false } },
+                y: { min: 0, max: 100, ticks: { stepSize: 25 }, grid: { color: T.grid } }
             }
         }
     });
 }
 
 async function refresh() {
+    if (refreshBtn.disabled) return;   // one refresh at a time
     refreshBtn.disabled = true;
-    setStatus('', 'Fetching live data…');
+    setStatus('', 'Fetching live data…', 'Updating');
     // Kept independent so a CoinGecko rate-limit can't take out the
     // mempool.space sections, and vice versa.
     const results = await Promise.allSettled([
@@ -1709,16 +2565,17 @@ async function refresh() {
     // A partial outage still leaves most of the dashboard live and
     // accurate, so it reads as degraded rather than failed. Red is
     // reserved for having nothing to show.
-    failed.forEach(f => console.warn('Blockwatch source error:', f.reason));
+    failed.forEach(f => console.warn(`${APP_NAME} source error:`, f.reason));
     const havePrice = Number.isFinite(marketSnapshot?.price);
     if (failed.length === 0) {
-        setStatus('ok', 'Live · all sources reporting');
+        setStatus('ok', 'Live · all sources reporting', 'Live');
     } else if (failed.length === results.length || !havePrice) {
-        setStatus('error', `Sources unavailable: ${failed[0]?.reason?.message || 'unknown'}`);
+        setStatus('error', `Sources unavailable: ${failed[0]?.reason?.message || 'unknown'}`, 'Offline');
     } else {
         const n = failed.length;
-        setStatus('warn', `Live · ${n} of ${results.length} source${n > 1 ? 's' : ''} degraded`);
+        setStatus('warn', `Live · ${n} of ${results.length} source${n > 1 ? 's' : ''} degraded`, `${n} degraded`);
     }
+    settleSkeletons();
     refreshBtn.disabled = false;
     updateJournalStatus();
 }
@@ -1742,7 +2599,7 @@ const rebuildBtn  = document.getElementById('journalRebuild');
 
 document.getElementById('journalExport').addEventListener('click', () => {
     const entries = readJournal();
-    if (!entries.length) { setStatus('error', 'Nothing to export yet — the journal is empty.'); return; }
+    if (!entries.length) { setStatus('error', 'Nothing to export yet — the journal is empty.', 'Empty'); return; }
     const blob = new Blob([JSON.stringify({ app: 'blockwatch', version: 1, entries }, null, 2)],
                           { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1780,9 +2637,9 @@ journalFile.addEventListener('change', async () => {
         writeJournal([...merged.values()]);
         updateJournalStatus();
         refreshDeltasFromJournal();
-        setStatus('ok', `Imported ${incoming.length} entries · ${added} new days`);
+        setStatus('ok', `Imported ${incoming.length} entries · ${added} new days`, 'Imported');
     } catch (err) {
-        setStatus('error', `Import failed: ${err.message}`);
+        setStatus('error', `Import failed: ${err.message}`, 'Import failed');
     } finally {
         journalFile.value = '';
     }
@@ -1790,20 +2647,20 @@ journalFile.addEventListener('change', async () => {
 
 rebuildBtn.addEventListener('click', async () => {
     rebuildBtn.disabled = true;
-    setStatus('', 'Rebuilding history from public archives…');
+    setStatus('', 'Rebuilding history from public archives…', 'Rebuilding');
     try {
         const res = await backfillJournal({ force: true });
         updateJournalStatus();
         refreshDeltasFromJournal();
-        setStatus('ok', `History rebuilt · ${res.days} days on file`);
+        setStatus('ok', `History rebuilt · ${res.days} days on file`, 'Rebuilt');
     } catch (err) {
-        setStatus('error', `Rebuild failed: ${err.message}`);
+        setStatus('error', `Rebuild failed: ${err.message}`, 'Rebuild failed');
     } finally {
         rebuildBtn.disabled = false;
     }
 });
 
-refreshBtn.addEventListener('click', refresh);
+refreshBtn.addEventListener('click', () => refresh().then(scheduleRefresh));
 
 updateJournalStatus();
 
@@ -1813,6 +2670,7 @@ updateJournalStatus();
 // same rate-limit window as the initial refresh. If it fails, no flag is
 // written, so it retries on the next visit or via "Rebuild from APIs".
 refresh().then(async () => {
+    scheduleRefresh();
     if (storageBroken || storageGet(BACKFILL_KEY)) return;
     await pause(6000);
     try {
@@ -1826,7 +2684,72 @@ refresh().then(async () => {
     }
 });
 
-setInterval(refresh, 60_000);
+/* ---------------- Refresh cadence ---------------- */
+const REFRESH_MS = 60_000;
+const ringFill = document.getElementById('ringFill');
+const RING_LEN = 2 * Math.PI * 8;
+let refreshTimer = null;
+let nextRefreshAt = 0;   // 0 = paused (hidden tab)
+
+function scheduleRefresh() {
+    clearTimeout(refreshTimer);
+    nextRefreshAt = Date.now() + REFRESH_MS;
+    refreshTimer = setTimeout(async () => {
+        // A hidden tab spends no requests; it catches up on return.
+        if (document.hidden) { nextRefreshAt = 0; return; }
+        await refresh();
+        scheduleRefresh();
+    }, REFRESH_MS);
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && nextRefreshAt === 0 && !refreshBtn.disabled) {
+        refresh().then(scheduleRefresh);
+    }
+});
+
+// The ring on the refresh button fills as the next refresh approaches.
+setInterval(() => {
+    const left = nextRefreshAt ? Math.max(0, nextRefreshAt - Date.now()) : REFRESH_MS;
+    ringFill.style.strokeDashoffset = String(RING_LEN * (left / REFRESH_MS));
+    refreshBtn.title = nextRefreshAt
+        ? `Refresh now (R) · next in ${Math.ceil(left / 1000)}s`
+        : 'Refresh now (R) · paused while hidden';
+}, 1000);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'r' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(input|textarea|select)$/i.test(e.target.tagName)) return;
+    if (refreshBtn.disabled) return;
+    refresh().then(scheduleRefresh);
+});
+
+/* ---------------- Range pickers ---------------- */
+function bindRange(attr, onChange) {
+    const buttons = [...document.querySelectorAll(`[${attr}]`)];
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        onChange(Number(btn.getAttribute(attr)));
+    }));
+}
+bindRange('data-fg-range', n => { fgRange = n; renderFgChart(); });
+bindRange('data-price-range', n => {
+    priceRange = n;
+    if (priceHistoryCache) renderPriceChart(priceHistoryCache.data);
+});
+
+/* ---------------- Section nav highlight ---------------- */
+const navLinks = [...document.querySelectorAll('.nav a')];
+if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const id = '#' + entry.target.id;
+            navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+        });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    document.querySelectorAll('section.block').forEach(s => spy.observe(s));
+}
 </script>
 </body>
 </html>

@@ -11,8 +11,17 @@ A live Bitcoin on-chain dashboard. Surfaces real-time market data, network healt
 - **Network** — block height, mempool size, recommended fees, hash rate, difficulty adjustment ETA, mempool fee histogram (mempool.space), circulating supply (CoinGecko)
 - **Security & Issuance** — 24h miner revenue, the share of it coming from fees rather than the block subsidy, next-halving countdown, daily issuance, mining-pool concentration, and satoshis per person alive
 - **On-Chain Activity** — active addresses and confirmed transactions (CoinMetrics), plus Lightning Network capacity, channels, and nodes (mempool.space)
-- **Sentiment** — Fear &amp; Greed gauge with 30-day history (alternative.me)
-- **History** — 90-day price chart
+- **Sentiment** — Fear &amp; Greed gauge with a 90-day rolling history (180-day option), a 30-day moving average and tinted sentiment bands, plus range average / low / high (alternative.me)
+- **History** — daily price chart with 30d / 90d / 180d / 1y ranges, all sliced from one cached year of closes
+
+## Interface
+
+- **Sticky top bar** — brand, section navigation with scroll-spy, a live BTC/USD ticker, the source-status chip, and a Refresh button whose ring fills as the next 60-second pull approaches. `R` refreshes from the keyboard.
+- **Hero** — the price as a hero figure with 24h change, the "vs. 30 days ago" chip and distance from the all-time high, a 30-day sparkline, and four KPI tiles (block height, next-block fee, Fear &amp; Greed, next halving) that link to their sections.
+- **Sections** — each has a one-line description and an "About" link into the matching part of `info.html`. The three "Bitcoin vs." comparisons sit together under Macro.
+- **Meters** — difficulty-epoch progress, halving-epoch progress and supply mined, drawn as bars rather than bare percentages.
+- **Loading states** — values shimmer until their source reports, then briefly glow when a live number changes. The tab title carries the current price.
+- **Data &amp; history** — the journal's export / import / rebuild controls live in a collapsible panel above the footer.
 
 All data sources are keyless and CORS-friendly — no backend, no API keys, pure client-side JavaScript. See [`info.html`](info.html) for plain-English explanations of every metric on the dashboard.
 
@@ -49,4 +58,4 @@ The dashboard is built to degrade rather than break:
 - **Sources are independent.** Each feed renders whatever it can on its own. A CoinGecko outage no longer blanks the debt, gold, or money sections — the raw denominators still appear, and only the Bitcoin-derived comparisons wait.
 - **The price has a fallback.** If CoinGecko is unavailable, the headline price comes from mempool.space and the card says so. Circulating supply is computed from the block height — it's just the sum of every block subsidy paid so far, accurate to ~0.01% — so the parity and multiple cards keep working even on a first visit with nothing cached.
 - **Status is honest.** Amber "N of 9 sources degraded" when some feeds are down but the page is still useful; red only when there's nothing to show.
-- **Fewer calls.** The 90-day chart caches for an hour and the gold quote for ten minutes, instead of both being refetched every minute.
+- **Fewer calls.** One year of daily prices is fetched once an hour and shared by the chart, the hero sparkline and the history backfill; the Fear &amp; Greed series is likewise cached for an hour and the gold quote for ten minutes. Auto-refresh pauses while the tab is hidden.

@@ -134,6 +134,7 @@
             margin-bottom: 6px;
         }
 
+        h2 { scroll-margin-top: 16px; }
         h1 {
             color: var(--text);
             margin: 0;
@@ -270,7 +271,7 @@
         </div>
         <p style="color: var(--muted); margin: 6px 0 18px;">Plain-English explanations for everything on the dashboard — what each number measures, where it comes from, and why it matters.</p>
 
-        <h2>Market</h2>
+        <h2 id="market">Market</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -308,7 +309,7 @@
             <div class="why"><strong>Why it matters:</strong> a quick gauge of whether the market is in price discovery (near or above ATH) or in a drawdown.</div>
         </div>
 
-        <h2>Bitcoin vs. Gold</h2>
+        <h2 id="macro">Bitcoin vs. Gold</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -346,7 +347,7 @@
             <div class="why"><strong>Why it matters:</strong> single-number summary of the BTC-vs-gold gap. The number shrinks every BTC bull run and grows every drawdown — track it month-over-month to see whether digital gold is catching up to physical gold.</div>
         </div>
 
-        <h2>Bitcoin vs. US Debt</h2>
+        <h2 id="debt">Bitcoin vs. US Debt</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -393,7 +394,7 @@
             <div class="why"><strong>Why it matters:</strong> trillions are a number most people cannot picture. A per-household figure is one you can compare against a mortgage. It's the same quantity as the headline total, rescaled to something a human can actually hold in mind.</div>
         </div>
 
-        <h2>Bitcoin vs. Money &amp; Markets</h2>
+        <h2 id="money">Bitcoin vs. Money &amp; Markets</h2>
 
         <div class="callout">These two comparisons complete a trio this page has named since the first version. The Market Cap entry above notes that market cap is &ldquo;often used to compare BTC's size to publicly traded companies, gold, or M2 money supply&rdquo; &mdash; gold has its own section, and these are the other two.</div>
 
@@ -426,7 +427,7 @@
             <div class="why"><strong>One caveat:</strong> because the denominators update annually, short-term movement in these multiples is almost entirely Bitcoin's own price moving, not the money supply or the stock market changing. Read the 30-day chips on these two cards accordingly &mdash; they are closer to a price chart than a genuine ratio change.</div>
         </div>
 
-        <h2>Security &amp; Issuance</h2>
+        <h2 id="security">Security &amp; Issuance</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -473,7 +474,7 @@
             <div class="why"><strong>Why it matters:</strong> the flip side of the scarcity argument. There is not, and never will be, a whole bitcoin for everyone alive &mdash; the number works out to a few hundred thousand satoshis each. It reframes &ldquo;the price is too high&rdquo; as a question about which unit you're thinking in.</div>
         </div>
 
-        <h2>On-Chain Activity</h2>
+        <h2 id="onchain">On-Chain Activity</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -493,7 +494,7 @@
             <div class="why"><strong>Why it matters:</strong> if the argument is that Bitcoin can function as money, the base chain's five-or-so transactions per second is an obvious objection, and Lightning is the standard answer to it. Capacity as a share of total supply is small, which is itself informative. Note this counts only <em>public</em> channels &mdash; private ones are invisible by design, so the true figure is higher by an unknown margin.</div>
         </div>
 
-        <h2>Network</h2>
+        <h2 id="network">Network</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -558,7 +559,7 @@
             <div class="why"><strong>Why it matters:</strong> Bitcoin's fixed supply schedule is the foundation of its scarcity argument. The "% of 21M cap" number ticks up slowly — the last fraction of a bitcoin won't be mined until ~2140.</div>
         </div>
 
-        <h2>Sentiment</h2>
+        <h2 id="sentiment">Sentiment</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -573,17 +574,17 @@
                 <li><strong>55–74 Greed</strong></li>
                 <li><strong>75–100 Extreme Greed</strong> — historically near local tops</li>
             </ul>
-            <div class="why"><strong>Why it matters:</strong> a contrarian indicator. Warren Buffett's "be fearful when others are greedy and greedy when others are fearful" rule, expressed as a single number. The 30-day chart next to the gauge shows how sentiment has shifted recently.</div>
+            <div class="why"><strong>Why it matters:</strong> a contrarian indicator. Warren Buffett's "be fearful when others are greedy and greedy when others are fearful" rule, expressed as a single number. The chart beside the gauge shows the last 90 days by default (switch to 180 for a longer view) with a 30-day moving average, so the trend is visible beneath the day-to-day noise. The tinted bands behind the line mark the five sentiment zones, and the row underneath gives the range average, low and high, and where today sits against the moving average.</div>
         </div>
 
-        <h2>History</h2>
+        <h2 id="history">History</h2>
 
         <div class="metric">
             <div class="metric-head">
-                <span class="metric-name">Price (90 days)</span>
+                <span class="metric-name">Price history</span>
                 <span class="metric-source">CoinGecko</span>
             </div>
-            <p>BTC closing price for the last 90 days. Daily granularity.</p>
+            <p>Daily BTC closing price. Shows 90 days by default, with 30-day, 180-day and one-year ranges. The full year is fetched once an hour and sliced locally, so switching range costs no extra requests. The 30-day sparkline in the header at the top of the dashboard comes from the same series.</p>
             <div class="why"><strong>Why it matters:</strong> context for the headline price — is the current number a breakout, a pullback, or chop?</div>
         </div>
 
@@ -596,7 +597,7 @@
             <div class="why"><strong>Why it matters:</strong> shows the <em>shape</em> of demand for blockspace, not just the total. If most volume is in the 1–5 sat/vB bucket, eco transactions will confirm soon. If it's clustered at 50+ sat/vB, expect sustained high fees.</div>
         </div>
 
-        <h2>History &amp; the Journal</h2>
+        <h2 id="journal">History &amp; the Journal</h2>
 
         <div class="metric">
             <div class="metric-head">
@@ -620,11 +621,11 @@
             <p>Metrics with no public daily archive &mdash; fee share, Lightning capacity, active addresses &mdash; can't be reconstructed, so those accumulate from the day you first load the page. If the backfill fails (usually a rate limit), it retries on your next visit, or you can trigger it with <strong>Rebuild from APIs</strong>.</p>
         </details>
 
-        <h2>FAQ</h2>
+        <h2 id="faq">FAQ</h2>
 
         <details>
             <summary>How often does this dashboard refresh?</summary>
-            <p>Every 60 seconds automatically, plus you can hit the <strong>Refresh</strong> button anytime. The "Updated" timestamp shows the last successful pull. The 90-day price chart is an exception: it's daily data, so it's cached for an hour rather than refetched every minute.</p>
+            <p>Every 60 seconds automatically, plus you can hit the <strong>Refresh</strong> button anytime. The "Updated" timestamp shows the last successful pull. The price and Fear &amp; Greed charts are exceptions: they're daily data, so they're cached for an hour rather than refetched every minute. Auto-refresh also pauses while the tab is hidden and catches up the moment you come back, and the ring on the Refresh button shows how long until the next pull. Pressing <strong>R</strong> refreshes too.</p>
         </details>
 
         <details>
@@ -637,7 +638,7 @@
             <summary>Why does the price sometimes say &ldquo;via mempool.space&rdquo;?</summary>
             <p>That's the fallback. If CoinGecko is unavailable, the price is fetched from mempool.space instead so the headline number is never blank, and the card says where it came from.</p>
             <p>CoinGecko can't be dropped entirely &mdash; it's the source for market cap and the all-time high, which mempool.space doesn't publish. Circulating supply, though, doesn't need any of them: it's the sum of every block subsidy paid so far, so it can be computed exactly from the block height. During a fallback the dashboard does just that, which lands within about 0.01% of the reported figure. The gap is coinbase rewards that miners under-claimed or never claimed at all.</p>
-            <p>The upshot is that a CoinGecko outage costs you the gold section, the 90-day chart, market cap and the ATH. Everything else &mdash; including all the parity and multiple cards &mdash; keeps working.</p>
+            <p>The upshot is that a CoinGecko outage costs you the gold section, the price chart, market cap and the ATH. Everything else &mdash; including all the parity and multiple cards &mdash; keeps working.</p>
         </details>
 
         <details>
@@ -668,7 +669,7 @@
         <details>
             <summary>Where does this data come from?</summary>
             <ul>
-                <li><a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> — price, market cap, volume, ATH, supply, 90-day price chart, gold price (via PAX Gold proxy)</li>
+                <li><a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> — price, market cap, volume, ATH, supply, one-year price history, gold price (via PAX Gold proxy)</li>
                 <li><a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a> — block height, mempool, fees, hash rate, difficulty, miner revenue, mining pools, Lightning</li>
                 <li><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener">alternative.me</a> — Fear &amp; Greed Index</li>
                 <li><a href="https://fiscaldata.treasury.gov/" target="_blank" rel="noopener">TreasuryDirect</a> — official US national debt (Debt to the Penny feed)</li>
