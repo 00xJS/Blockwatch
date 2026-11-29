@@ -6,7 +6,11 @@
     <title>Blockwatch — Bitcoin On-Chain Dashboard</title>
     <meta name="theme-color" content="#0a0d1c">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Pinned and integrity-checked: the unversioned URL follows every new release,
+         so a breaking one would reach this page with no deploy. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+            integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+            crossorigin="anonymous"></script>
     <style>
         /* ===== Observation Deck design tokens — dark only ===== */
         :root {
