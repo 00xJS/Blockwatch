@@ -768,6 +768,13 @@
         }
 
         /* ===== Responsive ===== */
+        /* The full bar needs about 1120px; below that the nav drops to its own row
+           so the page never scrolls sideways. */
+        @media (max-width: 1160px) {
+            .topbar-inner { flex-wrap: wrap; padding: 8px 16px; gap: 8px 12px; }
+            .nav { order: 3; width: 100%; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none; }
+            .nav::-webkit-scrollbar { display: none; }
+        }
         @media (max-width: 1000px) {
             .topbar-inner { flex-wrap: wrap; padding: 8px 16px; gap: 8px 12px; }
             .nav { order: 3; width: 100%; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; scrollbar-width: none; }
