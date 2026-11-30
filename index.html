@@ -18,6 +18,7 @@
     <meta name="twitter:description" content="A live read on the Bitcoin network — market, macro comparisons, network health, security and sentiment — from public, keyless sources.">
     <meta name="twitter:image" content="https://btcblockwatch.netlify.app/og.png">
     <meta name="theme-color" content="#0a0d1c">
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>">
     <!-- Pinned and integrity-checked: the unversioned URL follows every new release,
          so a breaking one would reach this page with no deploy. -->
@@ -25,7 +26,7 @@
             integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
             crossorigin="anonymous"></script>
     <style>
-        /* ===== Observation Deck design tokens — dark only ===== */
+        /* ===== Observation Deck design tokens — dark by default, light below ===== */
         :root {
             color-scheme: dark;
 
@@ -64,6 +65,24 @@
             --btn-ink: #0a0d1c;          /* dark ink on orange — white-on-orange fails contrast */
             --btc: #f7931a;              /* reserved: the ₿ glyph ONLY, never UI accents */
 
+            /* themed one-offs — every literal colour a rule or chart needs */
+            --glow-a: rgba(232, 121, 43, 0.10);
+            --glow-b: rgba(194, 62, 140, 0.09);
+            --topbar-bg: rgba(10, 13, 28, 0.78);
+            --ring-track: rgba(10, 13, 28, 0.25);
+            --hero-glow: rgba(255, 154, 68, 0.14);
+            --accent-glow: rgba(255, 154, 68, 0.55);
+            --flash: rgba(255, 154, 68, 0.95);
+            --card-hover: rgba(255, 154, 68, 0.28);
+            --live-border: rgba(61, 220, 132, 0.25);
+            --down-border: rgba(255, 107, 107, 0.28);
+            --skel-a: rgba(255, 255, 255, 0.05);
+            --skel-b: rgba(255, 255, 255, 0.13);
+            --meter-track: rgba(255, 154, 68, 0.14);
+            --chart-grid: rgba(255, 255, 255, 0.07);
+            --accent-fill: rgba(255, 154, 68, 0.12);
+            --magenta-fill: rgba(194, 62, 140, 0.15);
+
             /* type */
             --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
             --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
@@ -76,6 +95,95 @@
             /* layout */
             --max-w: 1180px;
             --nav-h: 58px;
+        }
+
+        /* ===== Light theme — follows the system unless the toggle pins one.
+           The two blocks below must carry identical values. ===== */
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) {
+                color-scheme: light;
+                --bg: #f4f5f9;
+                --bg-raised: #eceef4;
+                --card: #ffffff;
+                --card-chrome: #f0f1f6;
+                --border: rgba(15, 23, 42, 0.12);
+                --border-hover: rgba(168, 67, 0, 0.55);
+                --text: #131720;
+                --muted: #4a5464;
+                --faint: #5f6b7c;
+                --accent: #a84300;
+                --accent-deep: #8a3600;
+                --magenta: #a82a74;
+                --live: #0b6b3a;
+                --warn: #7a5200;
+                --down: #b3261e;
+                --live-bg: rgba(11, 107, 58, 0.10);
+                --warn-bg: rgba(122, 82, 0, 0.10);
+                --down-bg: rgba(179, 38, 30, 0.09);
+                --tag-bg: rgba(168, 67, 0, 0.09);
+                --tag-text: #8a3600;
+                --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+                --btn-ink: #ffffff;
+                --btc: #a85500;
+                --glow-a: rgba(232, 121, 43, 0.08);
+                --glow-b: rgba(194, 62, 140, 0.06);
+                --topbar-bg: rgba(244, 245, 249, 0.82);
+                --ring-track: rgba(255, 255, 255, 0.35);
+                --hero-glow: rgba(232, 121, 43, 0.10);
+                --accent-glow: rgba(168, 67, 0, 0.30);
+                --flash: rgba(232, 121, 43, 0.75);
+                --card-hover: rgba(168, 67, 0, 0.30);
+                --live-border: rgba(11, 107, 58, 0.28);
+                --down-border: rgba(179, 38, 30, 0.28);
+                --skel-a: rgba(15, 23, 42, 0.05);
+                --skel-b: rgba(15, 23, 42, 0.12);
+                --meter-track: rgba(168, 67, 0, 0.14);
+                --chart-grid: rgba(15, 23, 42, 0.09);
+                --accent-fill: rgba(168, 67, 0, 0.10);
+                --magenta-fill: rgba(168, 42, 116, 0.12);
+            }
+        }
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --bg: #f4f5f9;
+            --bg-raised: #eceef4;
+            --card: #ffffff;
+            --card-chrome: #f0f1f6;
+            --border: rgba(15, 23, 42, 0.12);
+            --border-hover: rgba(168, 67, 0, 0.55);
+            --text: #131720;
+            --muted: #4a5464;
+            --faint: #5f6b7c;
+            --accent: #a84300;
+            --accent-deep: #8a3600;
+            --magenta: #a82a74;
+            --live: #0b6b3a;
+            --warn: #7a5200;
+            --down: #b3261e;
+            --live-bg: rgba(11, 107, 58, 0.10);
+            --warn-bg: rgba(122, 82, 0, 0.10);
+            --down-bg: rgba(179, 38, 30, 0.09);
+            --tag-bg: rgba(168, 67, 0, 0.09);
+            --tag-text: #8a3600;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --btn-ink: #ffffff;
+            --btc: #a85500;
+            --glow-a: rgba(232, 121, 43, 0.08);
+            --glow-b: rgba(194, 62, 140, 0.06);
+            --topbar-bg: rgba(244, 245, 249, 0.82);
+            --ring-track: rgba(255, 255, 255, 0.35);
+            --hero-glow: rgba(232, 121, 43, 0.10);
+            --accent-glow: rgba(168, 67, 0, 0.30);
+            --flash: rgba(232, 121, 43, 0.75);
+            --card-hover: rgba(168, 67, 0, 0.30);
+            --live-border: rgba(11, 107, 58, 0.28);
+            --down-border: rgba(179, 38, 30, 0.28);
+            --skel-a: rgba(15, 23, 42, 0.05);
+            --skel-b: rgba(15, 23, 42, 0.12);
+            --meter-track: rgba(168, 67, 0, 0.14);
+            --chart-grid: rgba(15, 23, 42, 0.09);
+            --accent-fill: rgba(168, 67, 0, 0.10);
+            --magenta-fill: rgba(168, 42, 116, 0.12);
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -101,8 +209,8 @@
             z-index: -1;
             pointer-events: none;
             background:
-                radial-gradient(900px 480px at 15% -10%, rgba(232, 121, 43, 0.10), transparent 60%),
-                radial-gradient(800px 480px at 90% 0%, rgba(194, 62, 140, 0.09), transparent 60%);
+                radial-gradient(900px 480px at 15% -10%, var(--glow-a), transparent 60%),
+                radial-gradient(800px 480px at 90% 0%, var(--glow-b), transparent 60%);
         }
 
         ::selection { background: var(--accent-deep); color: #fff; }
@@ -123,7 +231,7 @@
             to   { background-position: -200% 0; }
         }
         @keyframes val-flash {
-            0%   { text-shadow: 0 0 14px rgba(255, 154, 68, 0.95); }
+            0%   { text-shadow: 0 0 14px var(--flash); }
             100% { text-shadow: none; }
         }
 
@@ -136,7 +244,7 @@
             position: sticky;
             top: 0;
             z-index: 50;
-            background: rgba(10, 13, 28, 0.78);
+            background: var(--topbar-bg);
             -webkit-backdrop-filter: blur(14px) saturate(140%);
             backdrop-filter: blur(14px) saturate(140%);
             border-bottom: 1px solid var(--border);
@@ -278,7 +386,7 @@
             transform: none;
         }
         .ring { width: 18px; height: 18px; transform: rotate(-90deg); flex: none; }
-        .ring-track { fill: none; stroke: rgba(10, 13, 28, 0.25); stroke-width: 2.5; }
+        .ring-track { fill: none; stroke: var(--ring-track); stroke-width: 2.5; }
         .ring-fill  { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round;
                       stroke-dasharray: 50.27; stroke-dashoffset: 50.27; transition: stroke-dashoffset 0.9s linear; }
         button.refresh-btn:disabled .ring-track { stroke: var(--border); }
@@ -310,7 +418,7 @@
             width: 60%;
             height: 120%;
             pointer-events: none;
-            background: radial-gradient(closest-side, rgba(255, 154, 68, 0.14), transparent 70%);
+            background: radial-gradient(closest-side, var(--hero-glow), transparent 70%);
         }
         .hero-card > * { position: relative; }
         .hero-price {
@@ -342,8 +450,8 @@
             letter-spacing: 0.04em;
             font-variant-numeric: tabular-nums;
         }
-        .pill.up   { color: var(--live); background: var(--live-bg); border-color: rgba(61, 220, 132, 0.25); }
-        .pill.down { color: var(--down); background: var(--down-bg); border-color: rgba(255, 107, 107, 0.28); }
+        .pill.up   { color: var(--live); background: var(--live-bg); border-color: var(--live-border); }
+        .pill.down { color: var(--down); background: var(--down-bg); border-color: var(--down-border); }
         .hero-spark { margin-top: 14px; height: 64px; }
         .hero-spark canvas { width: 100% !important; height: 64px !important; }
         .hero-spark-caption {
@@ -414,7 +522,7 @@
             background: var(--accent);
             margin-right: 10px;
             vertical-align: 1px;
-            box-shadow: 0 0 10px rgba(255, 154, 68, 0.55);
+            box-shadow: 0 0 10px var(--accent-glow);
         }
         .section-head .desc {
             font-size: 12.5px;
@@ -477,7 +585,7 @@
             padding: 14px 16px;
             transition: border-color 0.2s ease, transform 0.2s ease;
         }
-        .card:hover { border-color: rgba(255, 154, 68, 0.28); }
+        .card:hover { border-color: var(--card-hover); }
         a.card:hover { transform: translateY(-2px); border-color: var(--border-hover); }
 
         .card .lbl, .lbl {
@@ -523,7 +631,7 @@
             height: 60%;
             width: 58%;
             border-radius: 6px;
-            background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.05) 100%);
+            background: linear-gradient(90deg, var(--skel-a) 0%, var(--skel-b) 50%, var(--skel-a) 100%);
             background-size: 200% 100%;
             animation: shimmer 1.5s linear infinite;
         }
@@ -548,8 +656,8 @@
             white-space: nowrap;
         }
         .hero-meta .delta { margin-top: 0; }
-        .delta.up   { color: var(--live); background: var(--live-bg); border-color: rgba(61, 220, 132, 0.25); }
-        .delta.down { color: var(--down); background: var(--down-bg); border-color: rgba(255, 107, 107, 0.28); }
+        .delta.up   { color: var(--live); background: var(--live-bg); border-color: var(--live-border); }
+        .delta.down { color: var(--down); background: var(--down-bg); border-color: var(--down-border); }
         .delta[hidden] { display: none; }
 
         /* Meters — progress toward a known endpoint (halving, epoch, 21M) */
@@ -557,7 +665,7 @@
             height: 6px;
             margin-top: 10px;
             border-radius: var(--radius-pill);
-            background: rgba(255, 154, 68, 0.14);
+            background: var(--meter-track);
             overflow: hidden;
         }
         .meter > i {
@@ -766,6 +874,22 @@
             border-radius: 4px;
             color: var(--muted);
         }
+
+        /* colour-theme toggle — cycles auto → light → dark */
+        button.theme-toggle {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            padding: 3px 10px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+        button.theme-toggle:hover { border-color: var(--border-hover); color: var(--accent); }
 
         /* ===== Responsive ===== */
         /* The full bar needs about 1120px; below that the nav drops to its own row
@@ -1276,7 +1400,8 @@
             <a href="https://observation-deck.netlify.app/">Observation Deck</a> &nbsp;&middot;&nbsp;
             <a href="info.html">About metrics</a> &nbsp;&middot;&nbsp;
             <a href="https://github.com/00xJS/Blockwatch">GitHub</a> &nbsp;&middot;&nbsp;
-            <span class="kbd">R</span> refreshes<br>
+            <span class="kbd">R</span> refreshes &nbsp;&middot;&nbsp;
+            Theme <button id="themeToggle" class="theme-toggle" type="button" aria-label="Colour theme: auto. Click to change">auto</button><br>
             Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> ·
             <a href="https://mempool.space/" target="_blank" rel="noopener">mempool.space</a> ·
             <a href="https://www.blockchain.com/explorer" target="_blank" rel="noopener">Blockchain.com</a> ·
@@ -1351,12 +1476,13 @@ const crosshairPlugin = {
 Chart.register(crosshairPlugin);
 
 /* deck-chart-theme — read token values at chart-build time so charts
-   rebuilt by the 60s auto-refresh always match the current palette. */
+   rebuilt by the 60s auto-refresh or a theme change always match the
+   current palette. */
 function deckChartTheme() {
     const css = getComputedStyle(document.documentElement);
     const v = (n) => css.getPropertyValue(n).trim();
     Chart.defaults.color = v('--muted');
-    Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+    Chart.defaults.borderColor = v('--chart-grid');
     Chart.defaults.font.family = v('--font-sans');
     Chart.defaults.plugins.tooltip.backgroundColor = v('--bg-raised');
     Chart.defaults.plugins.tooltip.titleColor = v('--text');
@@ -1373,8 +1499,8 @@ function deckChartTheme() {
         muted: v('--muted'), faint: v('--faint'),
         mono: v('--font-mono'),
         grid: Chart.defaults.borderColor,
-        accentFill: 'rgba(255,154,68,0.12)',
-        magentaFill: 'rgba(194,62,140,0.15)',
+        accentFill: v('--accent-fill'),
+        magentaFill: v('--magenta-fill'),
     };
 }
 
@@ -2371,7 +2497,10 @@ async function loadOnChain() {
     }
 }
 
+let lastMempool = null;   // kept so a theme change can redraw the histogram
+
 async function loadFeeHistogram(mempool) {
+    lastMempool = mempool;
     const histo = mempool.fee_histogram || [];
     const buckets = [
         { label: '1-5',    min: 1,   max: 5,   v: 0 },
@@ -2826,6 +2955,51 @@ if ('IntersectionObserver' in window) {
     }, { rootMargin: '-35% 0px -60% 0px' });
     document.querySelectorAll('section.block').forEach(s => spy.observe(s));
 }
+
+/* ---------------- Colour theme ---------------- */
+/* auto follows the system; light/dark pin it. The choice lives in
+   localStorage under "theme", shared with the other page. */
+/* Charts bake their colours in when built, so a theme change rebuilds
+   each one from the data already on hand — no requests. */
+function redrawCharts() {
+    if (priceHistoryCache) {
+        renderPriceChart(priceHistoryCache.data);
+        renderSparkline(priceHistoryCache.data);
+    }
+    if (lastMempool) loadFeeHistogram(lastMempool);
+    renderFgChart();
+}
+
+(function () {
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const mode = () => {
+        const t = root.getAttribute('data-theme');
+        return t === 'light' || t === 'dark' ? t : 'auto';
+    };
+    function sync(redraw) {
+        const m = mode();
+        btn.textContent = m;
+        btn.setAttribute('aria-label', `Colour theme: ${m}. Click to change`);
+        const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+        if (meta && bg) meta.setAttribute('content', bg);
+        if (redraw) redrawCharts();
+    }
+    btn.addEventListener('click', () => {
+        const next = { auto: 'light', light: 'dark', dark: 'auto' }[mode()];
+        if (next === 'auto') root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', next);
+        try {
+            if (next === 'auto') localStorage.removeItem('theme');
+            else localStorage.setItem('theme', next);
+        } catch (e) { /* non-fatal */ }
+        sync(true);
+    });
+    mq.addEventListener('change', () => { if (mode() === 'auto') sync(true); });
+    sync(false);
+})();
 </script>
 </body>
 </html>
