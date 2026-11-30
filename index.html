@@ -1623,6 +1623,10 @@ async function backfillJournal({ force = false } = {}) {
     // comes back without CORS headers — which the browser reports as an
     // opaque "CORS policy" failure rather than a rate limit.
     const btc = await getPriceHistory();   // shared with the chart; one request an hour
+    // The Kraken fallback series has prices but no market caps, so supply (and with it
+    // every multiple) could not be reconstructed. Defer rather than mark a prices-only
+    // backfill as done.
+    if (btc.source === 'Kraken') throw new Error('price history is from the fallback source');
     await pause(1200);
     const gold = await fetchJSON('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=365&interval=daily');
     const debt = await fetchJSON(
@@ -1861,15 +1865,23 @@ let goldCache = null;
 async function loadMacroGold() {
     const fresh = goldCache && (Date.now() - goldCache.ts) < GOLD_TTL_MS;
     if (!fresh) {
-        const data = await fetchJSON(
-            'https://api.coingecko.com/api/v3/simple/price' +
-            '?ids=pax-gold&vs_currencies=usd&include_24hr_change=true'
-        );
-        const price = data?.['pax-gold']?.usd;
-        if (!Number.isFinite(price) || price <= 0) {
-            throw new Error('CoinGecko: bad gold price');
+        try {
+            const data = await fetchJSON(
+                'https://api.coingecko.com/api/v3/simple/price' +
+                '?ids=pax-gold&vs_currencies=usd&include_24hr_change=true'
+            );
+            const price = data?.['pax-gold']?.usd;
+            if (!Number.isFinite(price) || price <= 0) {
+                throw new Error('CoinGecko: bad gold price');
+            }
+            goldCache = { ts: Date.now(), price, change: data?.['pax-gold']?.usd_24h_change };
+        } catch (err) {
+            // Same token (PAXG), one exchange's last trade instead of a market-wide
+            // average. Kraken's ticker has no 24h change, so none is shown.
+            console.warn(`Gold via Kraken (${err.message})`);
+            const price = await krakenLast('PAXGUSD');
+            goldCache = { ts: Date.now(), price, change: undefined, source: 'Kraken' };
         }
-        goldCache = { ts: Date.now(), price, change: data?.['pax-gold']?.usd_24h_change };
     }
 
     const { price: goldPrice, change: goldChange } = goldCache;
@@ -1881,7 +1893,7 @@ async function loadMacroGold() {
         setText('goldChange', `${fmtPct(goldChange)} 24h · per troy oz`,
                 goldChange >= 0 ? 'up' : 'down');
     } else {
-        setText('goldChange', 'per troy oz');
+        setText('goldChange', goldCache.source ? `via ${goldCache.source} · per troy oz` : 'per troy oz');
     }
 
     renderGoldDerived();
@@ -1896,14 +1908,54 @@ const PRICE_HISTORY_DAYS = 365;
 let priceHistoryCache = null;
 let priceRange = 90;
 
+/* Kraken's public API: keyless, and it echoes the caller's Origin, so it
+   is readable from the browser. Used only when CoinGecko fails. Kraken
+   reports errors in a 200 body and names the pair its own way
+   (XXBTZUSD), so neither the status nor the requested name is trusted. */
+async function krakenResult(path) {
+    const data = await fetchJSON(`https://api.kraken.com/0/public/${path}`);
+    if (Array.isArray(data?.error) && data.error.length) throw new Error(`Kraken: ${data.error.join('; ')}`);
+    const result = data?.result || {};
+    const key = Object.keys(result).find(k => k !== 'last');
+    if (!key) throw new Error('Kraken: empty response');
+    return result[key];
+}
+async function krakenLast(pair) {
+    const price = parseFloat((await krakenResult(`Ticker?pair=${pair}`))?.c?.[0]);
+    if (!Number.isFinite(price) || price <= 0) throw new Error(`Kraken: bad ${pair} price`);
+    return price;
+}
+
+/* Daily candles reshaped to CoinGecko's market_chart layout: one point
+   per 00:00 UTC plus the current price. A candle that opened on day D
+   closes at 00:00 on D+1, so each close is stamped a day after its
+   candle's start; the last candle is still open and is stamped now.
+   No market caps — Kraken is one exchange and doesn't publish them. */
+function krakenDailyToHistory(rows, days, now = Date.now()) {
+    const pts = (Array.isArray(rows) ? rows : [])
+        .map((r, i, all) => [i === all.length - 1 ? now : (r[0] + 86400) * 1000, parseFloat(r[4])])
+        .filter(([ts, v]) => Number.isFinite(ts) && Number.isFinite(v) && v > 0);
+    if (pts.length < 2) throw new Error('Kraken: no usable daily closes');
+    return { prices: pts.slice(-(days + 1)), market_caps: [], source: 'Kraken' };
+}
+
+// A fallback series is kept only briefly, so CoinGecko is tried again soon.
+const PRICE_FALLBACK_TTL_MS = 5 * 60 * 1000;
+
 async function getPriceHistory() {
-    const fresh = priceHistoryCache && (Date.now() - priceHistoryCache.ts) < PRICE_HISTORY_TTL_MS;
+    const ttl = priceHistoryCache?.data?.source ? PRICE_FALLBACK_TTL_MS : PRICE_HISTORY_TTL_MS;
+    const fresh = priceHistoryCache && (Date.now() - priceHistoryCache.ts) < ttl;
     if (!fresh) {
-        priceHistoryCache = {
-            ts: Date.now(),
-            data: await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart' +
-                                  `?vs_currency=usd&days=${PRICE_HISTORY_DAYS}&interval=daily`),
-        };
+        let data;
+        try {
+            data = await fetchJSON('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart' +
+                                   `?vs_currency=usd&days=${PRICE_HISTORY_DAYS}&interval=daily`);
+            if (!Array.isArray(data?.prices) || data.prices.length < 2) throw new Error('CoinGecko: empty price history');
+        } catch (err) {
+            console.warn(`Price history via Kraken (${err.message})`);
+            data = krakenDailyToHistory(await krakenResult('OHLC?pair=XBTUSD&interval=1440'), PRICE_HISTORY_DAYS);
+        }
+        priceHistoryCache = { ts: Date.now(), data };
     }
     return priceHistoryCache.data;
 }
@@ -2038,7 +2090,7 @@ function renderPriceChart(data) {
     const T = deckChartTheme();
     const change = rangeChange(pts);
     const rangeLabel = priceRange === 365 ? 'year' : `${priceRange} days`;
-    setText('priceChartLabel', `BTC/USD · last ${rangeLabel}`);
+    setText('priceChartLabel', `BTC/USD · last ${rangeLabel}${data.source ? ` · via ${data.source}` : ''}`);
     if (change !== null) {
         setText('priceRangeDelta', `${fmtPct(change, 1)} over ${priceRange === 365 ? '1y' : priceRange + 'd'}`,
                 change >= 0 ? 'up' : 'down');
